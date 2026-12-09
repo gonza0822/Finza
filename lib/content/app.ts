@@ -20,6 +20,7 @@ export const appShellContent = {
   logout: "Cerrar sesión",
   signedInAs: "Sesión de",
   downloadApp: "Descargar app",
+  loadingAria: "Cargando la pantalla",
 } as const;
 
 export const appPages = {

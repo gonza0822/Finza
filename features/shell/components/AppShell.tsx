@@ -5,19 +5,19 @@ import { Menu } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { usePathname } from "next/navigation";
 import { BrandWordmark } from "@/components/brand/BrandLogo";
-import { SidebarPanel, type AppShellUser } from "@/features/shell/components/SidebarPanel";
+import { SidebarPanel } from "@/features/shell/components/SidebarPanel";
 import { SignOutButton } from "@/features/shell/components/SignOutButton";
 import { appShellContent } from "@/lib/content/app";
 import { setSidebarOpen } from "@/store/slices/uiSlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 interface AppShellProps {
-  user: AppShellUser;
+  userLabel: ReactNode;
   children: ReactNode;
 }
 
 /** Signed-in chrome: teal sidebar on desktop, drawer on smaller screens. */
-export function AppShell({ user, children }: AppShellProps) {
+export function AppShell({ userLabel, children }: AppShellProps) {
   const dispatch = useAppDispatch();
   const isSidebarOpen = useAppSelector((state) => state.ui.isSidebarOpen);
   const pathname = usePathname();
@@ -103,7 +103,7 @@ export function AppShell({ user, children }: AppShellProps) {
       </a>
 
       <aside className="sticky top-0 hidden h-svh w-64 shrink-0 lg:block">
-        <SidebarPanel user={user} />
+        <SidebarPanel userLabel={userLabel} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
@@ -152,7 +152,7 @@ export function AppShell({ user, children }: AppShellProps) {
               transition={slideTransition}
             >
               <SidebarPanel
-                user={user}
+                userLabel={userLabel}
                 onNavigate={closeMenu}
                 closeRef={closeBtnRef}
                 onClose={closeMenu}

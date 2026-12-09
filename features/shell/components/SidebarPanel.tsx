@@ -6,37 +6,22 @@ import { AppNavLinks } from "@/features/shell/components/AppNavLinks";
 import { AppDownloadButton } from "@/features/shell/components/AppDownloadButton";
 import { SignOutButton } from "@/features/shell/components/SignOutButton";
 import { appShellContent } from "@/lib/content/app";
-import type { RefObject } from "react";
-
-export interface AppShellUser {
-  name: string | null | undefined;
-  email: string | null | undefined;
-}
+import type { ReactNode, RefObject } from "react";
 
 interface SidebarPanelProps {
-  user: AppShellUser;
+  userLabel: ReactNode;
   onNavigate?: () => void;
   closeRef?: RefObject<HTMLButtonElement | null>;
   onClose?: () => void;
 }
 
-function displayName(user: AppShellUser): string {
-  const name = user.name?.trim();
-  if (name) {
-    return name;
-  }
-  return user.email?.trim() || "";
-}
-
 /** Teal brand column shared by the desktop sidebar and the mobile drawer. */
 export function SidebarPanel({
-  user,
+  userLabel,
   onNavigate,
   closeRef,
   onClose,
 }: SidebarPanelProps) {
-  const label = displayName(user);
-
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-primary px-4 py-5 text-cream">
       <div
@@ -68,12 +53,10 @@ export function SidebarPanel({
       </nav>
 
       <div className="relative mt-4 border-t border-cream/15 pt-4">
-        {label ? (
-          <p className="mb-3 truncate px-1 text-sm text-cream/75">
-            <span className="sr-only">{appShellContent.signedInAs} </span>
-            {label}
-          </p>
-        ) : null}
+        <p className="mb-3 truncate px-1 text-sm text-cream/75">
+          <span className="sr-only">{appShellContent.signedInAs} </span>
+          {userLabel}
+        </p>
         <AppDownloadButton />
         <SignOutButton />
       </div>
