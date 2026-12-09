@@ -11,6 +11,7 @@ import { HorizonSwitcher } from "@/features/proyeccion/components/HorizonSwitche
 import { NegativeProjectionAlert } from "@/features/proyeccion/components/NegativeProjectionAlert";
 import { ProjectionCurrencyBlock } from "@/features/proyeccion/components/ProjectionCurrencyBlock";
 import { getProjection, parseHorizonMonths } from "@/lib/services/projectionService";
+import { LoadedHrefMarker } from "@/features/shell/LoadedHrefMarker";
 
 export const metadata: Metadata = appPageMetadata("proyeccion");
 
@@ -27,6 +28,8 @@ export default async function ProyeccionPage({ searchParams }: ProyeccionPagePro
 
   if (!hasData) {
     return (
+      <>
+      <LoadedHrefMarker />
       <EmptySection
         title={proyeccionContent.emptyTitle}
         body={proyeccionContent.emptyBody}
@@ -41,6 +44,7 @@ export default async function ProyeccionPage({ searchParams }: ProyeccionPagePro
           </Link>
         </div>
       </EmptySection>
+      </>
     );
   }
 
@@ -54,6 +58,7 @@ export default async function ProyeccionPage({ searchParams }: ProyeccionPagePro
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+      <LoadedHrefMarker />
       <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
         {appPages.proyeccion.title}
       </h1>

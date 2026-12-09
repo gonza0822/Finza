@@ -1,27 +1,29 @@
 "use client";
 
-import { startTransition, useOptimistic } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { appNavItems } from "@/lib/content/app";
 import { appNavIcons } from "@/features/shell/navIcons";
+import { navItemIsActive, splitHref } from "@/features/shell/pendingHref";
+import { useAppSelector } from "@/store/hooks";
 
 interface AppNavLinksProps {
   onNavigate?: () => void;
   tone: "dark" | "light";
 }
 
-/** Spec §16 destinations; active item uses aria-current, not a layout-shifting hover. */
+/** Spec §16 destinations; active item follows the pending click, not a layout-shifting hover. */
 export function AppNavLinks({ onNavigate, tone }: AppNavLinksProps) {
   const pathname = usePathname();
-  const [optimisticPath, setOptimisticPath] = useOptimistic(pathname);
+  const pendingHref = useAppSelector((state) => state.ui.pendingHref);
+  const path = pendingHref ? splitHref(pendingHref).path : pathname;
   const isDark = tone === "dark";
 
   return (
     <ul className="flex flex-col gap-1">
       {appNavItems.map((item) => {
         const Icon = appNavIcons[item.href];
-        const isActive = optimisticPath === item.href;
+        const isActive = navItemIsActive(item.href, path);
         const activeClass = isDark
           ? "bg-cream/15 text-cream"
           : "bg-primary/10 text-primary";
@@ -34,9 +36,6 @@ export function AppNavLinks({ onNavigate, tone }: AppNavLinksProps) {
             <Link
               href={item.href}
               onClick={() => {
-                startTransition(() => {
-                  setOptimisticPath(item.href);
-                });
                 onNavigate?.();
               }}
               aria-current={isActive ? "page" : undefined}

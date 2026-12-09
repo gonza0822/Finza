@@ -13,6 +13,7 @@ import { MonthCalendar } from "@/features/planificacion/components/MonthCalendar
 import { MonthSwitcher } from "@/features/planificacion/components/MonthSwitcher";
 import { PlanningTabs } from "@/features/planificacion/components/PlanningTabs";
 import { parsePlanningTab } from "@/features/planificacion/planningHref";
+import { LoadedHrefMarker } from "@/features/shell/LoadedHrefMarker";
 import { listActiveCreditCards } from "@/lib/services/creditCardService";
 import { listActiveMoneyAccounts } from "@/lib/services/moneyAccountService";
 import { listMonthOccurrences, listRecurrenceRules } from "@/lib/services/recurrenceService";
@@ -53,6 +54,8 @@ export default async function PlanificacionPage({ searchParams }: PlanificacionP
 
   if (accounts.length === 0 && cards.length === 0) {
     return (
+      <>
+      <LoadedHrefMarker />
       <EmptySection
         title={planificacionContent.emptyTitle}
         body={planificacionContent.emptyNoAccountsBody}
@@ -67,6 +70,7 @@ export default async function PlanificacionPage({ searchParams }: PlanificacionP
           </Link>
         </div>
       </EmptySection>
+      </>
     );
   }
 
@@ -87,6 +91,7 @@ export default async function PlanificacionPage({ searchParams }: PlanificacionP
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+      <LoadedHrefMarker />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {planificacionContent.listTitle}

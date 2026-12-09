@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { auth } from "@/auth";
 import { SETUP_COOKIE } from "@/lib/onboarding/setupCookie";
 import { listActiveMoneyAccounts } from "@/lib/services/moneyAccountService";
+import { LoadedRoute } from "@/features/shell/LoadedRoute";
 
 interface DashboardGuardProps {
   children: ReactNode;
@@ -31,5 +32,5 @@ export async function DashboardGuard({ children }: DashboardGuardProps) {
     redirect("/inicio");
   }
 
-  return children;
+  return <LoadedRoute>{children}</LoadedRoute>;
 }

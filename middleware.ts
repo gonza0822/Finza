@@ -5,6 +5,10 @@ import { getSessionCookieName } from "@/lib/auth/sessionCookie";
 export function middleware(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-finza-path", request.nextUrl.pathname);
+  requestHeaders.set(
+    "x-finza-href",
+    `${request.nextUrl.pathname}${request.nextUrl.search}`,
+  );
 
   const token = request.cookies.get(getSessionCookieName());
   if (!token) {

@@ -1,14 +1,30 @@
+"use client";
+
 import Link from "next/link";
 import { planificacionContent } from "@/lib/content/planificacion";
-import { planningHref, type PlanningTab } from "@/features/planificacion/planningHref";
+import { parsePlanningTab, planningHref, type PlanningTab } from "@/features/planificacion/planningHref";
+import { splitHref } from "@/features/shell/pendingHref";
+import { useAppSelector } from "@/store/hooks";
 
 interface PlanningTabsProps {
   tab: PlanningTab;
   yearMonth: string;
 }
 
-/** Calendario (default), Recurrentes and Presupuestos. */
+/** Calendario (default), Recurrentes and Presupuestos; selected tab follows a pending click. */
 export function PlanningTabs({ tab, yearMonth }: PlanningTabsProps) {
+  const pendingHref = useAppSelector((state) => state.ui.pendingHref);
+  const pending = pendingHref ? splitHref(pendingHref) : null;
+  const pendingTab =
+    pending && pending.path.startsWith("/planificacion")
+      ? parsePlanningTab(
+          new URLSearchParams(pending.search.startsWith("?") ? pending.search.slice(1) : pending.search).get(
+            "tab",
+          ) ?? undefined,
+        )
+      : null;
+  const selectedTab = pendingTab ?? tab;
+
   const items = [
     { id: "calendario" as const, label: planificacionContent.tabCalendario },
     { id: "recurrentes" as const, label: planificacionContent.tabRecurrentes },
@@ -22,7 +38,7 @@ export function PlanningTabs({ tab, yearMonth }: PlanningTabsProps) {
       className="grid grid-cols-3 gap-1 rounded-2xl border border-primary/10 bg-cream p-1"
     >
       {items.map((item) => {
-        const selected = tab === item.id;
+        const selected = selectedTab === item.id;
         return (
           <Link
             key={item.id}
