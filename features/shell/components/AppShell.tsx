@@ -7,11 +7,9 @@ import { usePathname } from "next/navigation";
 import { BrandWordmark } from "@/components/brand/BrandLogo";
 import { SidebarPanel } from "@/features/shell/components/SidebarPanel";
 import { SignOutButton } from "@/features/shell/components/SignOutButton";
-import { DashboardPageSkeleton } from "@/features/shell/components/DashboardPageSkeleton";
 import { NavigationIntent } from "@/features/shell/components/NavigationIntent";
-import { normalizeHref, splitHref } from "@/features/shell/pendingHref";
 import { appShellContent } from "@/lib/content/app";
-import { clearPendingHref, setSidebarOpen } from "@/store/slices/uiSlice";
+import { setSidebarOpen } from "@/store/slices/uiSlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 interface AppShellProps {
@@ -23,17 +21,7 @@ interface AppShellProps {
 export function AppShell({ userLabel, children }: AppShellProps) {
   const dispatch = useAppDispatch();
   const isSidebarOpen = useAppSelector((state) => state.ui.isSidebarOpen);
-  const pendingHref = useAppSelector((state) => state.ui.pendingHref);
   const pathname = usePathname();
-  const pending = pendingHref ? splitHref(pendingHref) : null;
-  const content = (
-    <>
-      {pending ? (
-        <DashboardPageSkeleton path={pending.path} search={pending.search} />
-      ) : null}
-      <div hidden={pending !== null}>{children}</div>
-    </>
-  );
   const reduceMotion = useReducedMotion();
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -42,18 +30,6 @@ export function AppShell({ userLabel, children }: AppShellProps) {
   useEffect(() => {
     dispatch(setSidebarOpen(false));
   }, [pathname, dispatch]);
-
-  useEffect(() => {
-    if (!pendingHref) {
-      return;
-    }
-    const loaded = [...document.querySelectorAll("[data-loaded-href]")].map((node) =>
-      node.getAttribute("data-loaded-href"),
-    );
-    if (loaded.some((href) => href && normalizeHref(href) === normalizeHref(pendingHref))) {
-      dispatch(clearPendingHref());
-    }
-  });
 
   useEffect(() => {
     if (isSidebarOpen) {
@@ -113,10 +89,9 @@ export function AppShell({ userLabel, children }: AppShellProps) {
         </header>
         <main
           id="contenido"
-          data-pending-href={pendingHref ?? ""}
           className="flex min-w-0 flex-1 flex-col overflow-x-clip px-4 py-8 sm:px-8 sm:py-10"
         >
-          {content}
+          {children}
         </main>
       </div>
     );
@@ -195,10 +170,9 @@ export function AppShell({ userLabel, children }: AppShellProps) {
 
         <main
           id="contenido"
-          data-pending-href={pendingHref ?? ""}
           className="flex min-w-0 flex-1 flex-col overflow-x-clip px-4 py-8 sm:px-8 sm:py-10 lg:px-10"
         >
-          {content}
+          {children}
         </main>
       </div>
     </div>

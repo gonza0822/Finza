@@ -1,13 +1,28 @@
 "use client";
 
 import { useEffect } from "react";
-import { hrefFromUrl } from "@/features/shell/pendingHref";
-import { setPendingHref } from "@/store/slices/uiSlice";
-import { useAppDispatch } from "@/store/hooks";
+import { usePathname, useSearchParams } from "next/navigation";
+import { hrefFromUrl, normalizeHref } from "@/features/shell/pendingHref";
+import { clearPendingHref, setPendingHref } from "@/store/slices/uiSlice";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 /** Records the next in-app URL on click so chrome can paint before MySQL arrives. */
 export function NavigationIntent() {
   const dispatch = useAppDispatch();
+  const pendingHref = useAppSelector((state) => state.ui.pendingHref);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    if (!pendingHref) {
+      return;
+    }
+    const query = searchParams.toString();
+    const current = normalizeHref(`${pathname}${query ? `?${query}` : ""}`);
+    if (normalizeHref(pendingHref) === current) {
+      dispatch(clearPendingHref());
+    }
+  }, [pathname, searchParams, pendingHref, dispatch]);
 
   useEffect(() => {
     function onClick(event: MouseEvent) {
