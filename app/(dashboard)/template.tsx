@@ -1,11 +1,11 @@
 import { Suspense, type ReactNode } from "react";
 import { DashboardGuard } from "@/features/shell/DashboardGuard";
-import { DashboardPageSkeleton } from "@/features/shell/components/DashboardPageSkeleton";
+import { DashboardRouteFallback } from "@/features/shell/components/DashboardRouteFallback";
 
-/** Remounts on each dashboard route so the skeleton shows while the page fetches. */
+/** Remounts on each dashboard route so the matching page chrome shows while MySQL runs. */
 export default function DashboardTemplate({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<DashboardPageSkeleton />}>
+    <Suspense fallback={<DashboardRouteFallback />}>
       <DashboardGuard>{children}</DashboardGuard>
     </Suspense>
   );
