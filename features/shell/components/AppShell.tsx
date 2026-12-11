@@ -8,6 +8,7 @@ import { BrandWordmark } from "@/components/brand/BrandLogo";
 import { SidebarPanel } from "@/features/shell/components/SidebarPanel";
 import { SignOutButton } from "@/features/shell/components/SignOutButton";
 import { NavigationIntent } from "@/features/shell/components/NavigationIntent";
+import { PendingPageSwap } from "@/features/shell/components/PendingPageSwap";
 import { appShellContent } from "@/lib/content/app";
 import { setSidebarOpen } from "@/store/slices/uiSlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -91,7 +92,7 @@ export function AppShell({ userLabel, children }: AppShellProps) {
           id="contenido"
           className="flex min-w-0 flex-1 flex-col overflow-x-clip px-4 py-8 sm:px-8 sm:py-10"
         >
-          {children}
+          <PendingPageSwap>{children}</PendingPageSwap>
         </main>
       </div>
     );
@@ -172,7 +173,7 @@ export function AppShell({ userLabel, children }: AppShellProps) {
           id="contenido"
           className="flex min-w-0 flex-1 flex-col overflow-x-clip px-4 py-8 sm:px-8 sm:py-10 lg:px-10"
         >
-          {children}
+          <PendingPageSwap>{children}</PendingPageSwap>
         </main>
       </div>
     </div>
