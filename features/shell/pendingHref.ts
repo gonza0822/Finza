@@ -26,6 +26,19 @@ export function hrefFromUrl(url: URL): string {
   return normalizeHref(`${url.pathname}${url.search}`);
 }
 
+/** True when the live RSC tree is the page the pending click asked for. */
+export function loadedSatisfiesPending(pendingHref: string, loadedHref: string | null): boolean {
+  if (!loadedHref) {
+    return false;
+  }
+  if (loadedHref === pendingHref) {
+    return true;
+  }
+  const pending = splitHref(pendingHref);
+  const loaded = splitHref(loadedHref);
+  return pending.search === "" && loaded.path === pending.path && loaded.search === "";
+}
+
 /** Sidebar item that should look active for this path. */
 export function navItemIsActive(href: string, path: string): boolean {
   if (href === "/inicio") {

@@ -1,9 +1,9 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { DashboardPageSkeleton } from "@/features/shell/components/DashboardPageSkeleton";
-import { splitHref } from "@/features/shell/pendingHref";
+import { loadedSatisfiesPending, splitHref } from "@/features/shell/pendingHref";
 import { clearPendingHref } from "@/store/slices/uiSlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
@@ -21,28 +21,24 @@ function readLoadedHref(root: HTMLElement | null): string | null {
   return last?.getAttribute("data-loaded-href") ?? null;
 }
 
-/** Paints destination chrome on click; drops as soon as the App Router path or RSC marker catches up. */
+/** Paints destination chrome on click; drops after paint once the router path or RSC marker matches. */
 export function PendingPageSwap({ children }: PendingPageSwapProps) {
   const dispatch = useAppDispatch();
   const pathname = usePathname();
   const pendingHref = useAppSelector((state) => state.ui.pendingHref);
   const liveRef = useRef<HTMLDivElement>(null);
-  const previousPathRef = useRef(pathname);
   const [loadedHref, setLoadedHref] = useState<string | null>(null);
   const pending = pendingHref ? splitHref(pendingHref) : null;
-  const arrivedOnPendingPath =
-    Boolean(pending) && previousPathRef.current !== pathname && pathname === pending?.path;
-  const waitingForPath = Boolean(pending && pending.path !== pathname);
-  const waitingForQuery = Boolean(
-    pendingHref && pending && pending.path === pathname && pendingHref !== loadedHref && !arrivedOnPendingPath,
-  );
-  const isPending = waitingForPath || waitingForQuery;
+  const isPending = Boolean(pendingHref && !loadedSatisfiesPending(pendingHref, loadedHref));
 
-  useLayoutEffect(() => {
-    if (pendingHref && previousPathRef.current !== pathname && pathname === splitHref(pendingHref).path) {
+  useEffect(() => {
+    if (!pendingHref) {
+      return;
+    }
+    const next = splitHref(pendingHref);
+    if (next.search === "" && pathname === next.path) {
       dispatch(clearPendingHref());
     }
-    previousPathRef.current = pathname;
   }, [pathname, pendingHref, dispatch]);
 
   useLayoutEffect(() => {
@@ -54,7 +50,7 @@ export function PendingPageSwap({ children }: PendingPageSwapProps) {
     function sync() {
       const loaded = readLoadedHref(root);
       setLoadedHref(loaded);
-      if (pendingHref && loaded === pendingHref) {
+      if (pendingHref && loadedSatisfiesPending(pendingHref, loaded)) {
         dispatch(clearPendingHref());
       }
     }
@@ -71,10 +67,10 @@ export function PendingPageSwap({ children }: PendingPageSwapProps) {
   }, [pendingHref, dispatch]);
 
   return (
-    <>
+    <div className="relative">
       <div
         ref={liveRef}
-        className={isPending ? "hidden" : undefined}
+        className={isPending ? "pointer-events-none invisible absolute inset-x-0 top-0" : undefined}
         aria-hidden={isPending || undefined}
       >
         {children}
@@ -84,6 +80,6 @@ export function PendingPageSwap({ children }: PendingPageSwapProps) {
           <DashboardPageSkeleton path={pending.path} search={pending.search} />
         </div>
       ) : null}
-    </>
+    </div>
   );
 }
