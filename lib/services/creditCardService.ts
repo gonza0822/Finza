@@ -8,7 +8,7 @@ import {
   remainingCentsByInstallment,
   type ImputableInstallment,
 } from "@/lib/cards/imputePayments";
-import { localTodayIso } from "@/lib/dates/isoDate";
+import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import { decimalToCents } from "@/lib/money/parse";
 import type { CreateCreditCardInput, UpdateCreditCardInput } from "@/lib/validators/creditCard";
 import type { PublicCreditCard, PublicInstallmentPurchase } from "@/features/cards/types";
@@ -477,7 +477,7 @@ async function findPaymentAccount(
 /** Lists the signed-in user's cards with computed debt and cycle figures. */
 export async function listCreditCards(userId: string): Promise<PublicCreditCard[]> {
   const { CreditCard, MoneyAccount } = getModels();
-  const today = localTodayIso();
+  const today = await requestTodayIso();
   const [rows, ledger] = await Promise.all([
     CreditCard.findAll({
       where: { userId },
@@ -515,7 +515,7 @@ export async function getCreditCard(userId: string, id: string): Promise<PublicC
   if (!found) {
     return null;
   }
-  const today = localTodayIso();
+  const today = await requestTodayIso();
   const ledger = await loadLedger(userId);
   return decorate(
     found.get({ plain: true }) as CreditCardRow,

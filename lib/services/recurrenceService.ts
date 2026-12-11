@@ -8,7 +8,8 @@ import type {
   RecurrenceOccurrenceStatus,
   RecurrenceRuleStatus,
 } from "@/lib/db/enums";
-import { addYearMonths, localTodayIso, startOfYearMonth, yearMonthFromIso } from "@/lib/dates/isoDate";
+import { addYearMonths, startOfYearMonth, yearMonthFromIso } from "@/lib/dates/isoDate";
+import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import type { Currency } from "@/lib/db/enums";
 import { usdCentsToArsCents } from "@/lib/money/fx";
 import { centsToDecimalString, decimalToCents } from "@/lib/money/parse";
@@ -342,7 +343,7 @@ async function seedRuleOccurrences(rule: RuleRow, transaction: Transaction): Pro
   if (rule.status !== "activa") {
     return;
   }
-  const today = localTodayIso();
+  const today = await requestTodayIso();
   const from = startOfMonthIso(today);
   const to = addMonthsIso(from, 12);
   const dates = scheduledDatesInRange(
@@ -409,11 +410,12 @@ export async function listRecurrenceRules(userId: string): Promise<PublicRecurre
 /** Occurrences in a calendar month after filling any missing dates. */
 export async function listMonthOccurrences(
   userId: string,
-  yearMonth = yearMonthFromIso(localTodayIso()),
+  yearMonth?: string,
 ): Promise<PublicRecurrenceOccurrence[]> {
+  const today = await requestTodayIso();
+  const resolvedMonth = yearMonth ?? yearMonthFromIso(today);
   await ensureOccurrences(userId);
-  const today = localTodayIso();
-  const from = startOfYearMonth(yearMonth);
+  const from = startOfYearMonth(resolvedMonth);
   const to = addMonthsIso(from, 1);
   const { RecurrenceOccurrence, RecurrenceRule, Movement } = getModels();
   const [rows, sellRate] = await Promise.all([
@@ -448,7 +450,7 @@ export async function listOccurrencesInRange(
   toMonth: string,
 ): Promise<PublicRecurrenceOccurrence[]> {
   await ensureOccurrences(userId);
-  const today = localTodayIso();
+  const today = await requestTodayIso();
   const from = startOfYearMonth(fromMonth);
   const to = startOfYearMonth(addYearMonths(toMonth, 1));
   const { RecurrenceOccurrence, RecurrenceRule, Movement } = getModels();
@@ -560,7 +562,7 @@ export async function updateRecurrenceRule(
       previous.dueMonth !== next.dueMonth ||
       asIsoDate(previous.startsOn) !== next.startsOn ||
       (previous.endsOn ? asIsoDate(previous.endsOn) : null) !== next.endsOn;
-    const today = localTodayIso();
+    const today = await requestTodayIso();
     if (scheduleChanged) {
       await RecurrenceOccurrence.destroy({
         where: {
@@ -627,7 +629,7 @@ export async function deleteRecurrenceRule(userId: string, id: string): Promise<
     if (!found) {
       throw new RecurrenceNotFoundError();
     }
-    const today = localTodayIso();
+    const today = await requestTodayIso();
     await RecurrenceOccurrence.destroy({
       where: {
         recurrenceRuleId: id,
@@ -716,7 +718,7 @@ export async function confirmOccurrence(userId: string, id: string): Promise<voi
       throw new RecurrenceNotFoundError();
     }
     const scheduledOn = asIsoDate(found.get("scheduledOn") as string | Date);
-    const today = localTodayIso();
+    const today = await requestTodayIso();
     const occurredOn = scheduledOn <= today ? scheduledOn : today;
     const quotedCents = decimalToCents(found.get("amount") as string | number);
     let ledgerCents = quotedCents;

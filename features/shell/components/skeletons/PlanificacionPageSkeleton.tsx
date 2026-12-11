@@ -1,4 +1,7 @@
-import { localTodayIso, yearMonthFromIso } from "@/lib/dates/isoDate";
+"use client";
+
+import { yearMonthFromIso } from "@/lib/dates/isoDate";
+import { useDeviceTodayIso } from "@/lib/dates/useDeviceTodayIso";
 import { planificacionContent } from "@/lib/content/planificacion";
 import { PageHeader } from "@/features/shell/components/PageHeader";
 import { PlanningTabs } from "@/features/planificacion/components/PlanningTabs";
@@ -33,7 +36,7 @@ function calendarCells(yearMonth: string): Array<{ day: number | null; key: stri
 
 /** Calendar grid with real day numbers; event dots wait on MySQL. */
 function CalendarPanelSkeleton({ yearMonth }: { yearMonth: string }) {
-  const today = localTodayIso();
+  const today = useDeviceTodayIso();
   const cells = calendarCells(yearMonth);
 
   return (
@@ -75,11 +78,13 @@ function CalendarPanelSkeleton({ yearMonth }: { yearMonth: string }) {
 /** Tabs and month switcher stay live; the active panel waits on month data. */
 export function PlanificacionPageSkeleton({
   tab = "calendario",
-  yearMonth = yearMonthFromIso(localTodayIso()),
+  yearMonth,
 }: PlanificacionPageSkeletonProps) {
+  const today = useDeviceTodayIso();
+  const resolvedMonth = yearMonth ?? yearMonthFromIso(today);
   const action =
     tab === "presupuestos"
-      ? { href: `/planificacion/presupuestos/nueva?mes=${yearMonth}`, label: planificacionContent.addBudget }
+      ? { href: `/planificacion/presupuestos/nueva?mes=${resolvedMonth}`, label: planificacionContent.addBudget }
       : tab === "recurrentes"
         ? { href: "/planificacion/nueva", label: planificacionContent.addRule }
         : undefined;
@@ -91,10 +96,10 @@ export function PlanificacionPageSkeleton({
         actionHref={action?.href}
         actionLabel={action?.label}
       />
-      <PlanningTabs tab={tab} yearMonth={yearMonth} />
-      <MonthSwitcher yearMonth={yearMonth} tab={tab} />
+      <PlanningTabs tab={tab} yearMonth={resolvedMonth} />
+      <MonthSwitcher yearMonth={resolvedMonth} tab={tab} />
       <DataPending>
-        {tab === "calendario" ? <CalendarPanelSkeleton yearMonth={yearMonth} /> : null}
+        {tab === "calendario" ? <CalendarPanelSkeleton yearMonth={resolvedMonth} /> : null}
         {tab === "recurrentes" ? (
           <div className="flex flex-col gap-8">
             <section className="flex flex-col gap-3">

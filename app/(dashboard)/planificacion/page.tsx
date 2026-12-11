@@ -3,7 +3,8 @@ import Link from "next/link";
 import { CalendarDays } from "lucide-react";
 import { requireUserId } from "@/lib/auth/requireUser";
 import { planificacionContent } from "@/lib/content/planificacion";
-import { isYearMonth, localTodayIso, yearMonthFromIso } from "@/lib/dates/isoDate";
+import { isYearMonth, yearMonthFromIso } from "@/lib/dates/isoDate";
+import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import { EmptySection } from "@/features/shell/components/EmptySection";
 import { appPageMetadata } from "@/features/shell/pageMetadata";
 import { MonthOccurrenceList } from "@/features/planificacion/components/MonthOccurrenceList";
@@ -31,11 +32,11 @@ interface PlanificacionPageProps {
   searchParams: Promise<{ mes?: string; tab?: string; aviso?: string }>;
 }
 
-function monthFromParam(raw: string | undefined): string {
+function monthFromParam(raw: string | undefined, today: string): string {
   if (raw && isYearMonth(raw)) {
     return raw;
   }
-  return yearMonthFromIso(localTodayIso());
+  return yearMonthFromIso(today);
 }
 
 const ctaClass =
@@ -45,7 +46,7 @@ const ctaClass =
 export default async function PlanificacionPage({ searchParams }: PlanificacionPageProps) {
   const userId = await requireUserId();
   const params = await searchParams;
-  const yearMonth = monthFromParam(params.mes);
+  const yearMonth = monthFromParam(params.mes, await requestTodayIso());
   const tab = parsePlanningTab(params.tab);
   const [accounts, cards] = await Promise.all([
     listActiveMoneyAccounts(userId),

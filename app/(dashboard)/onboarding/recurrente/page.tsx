@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { requireUserId } from "@/lib/auth/requireUser";
 import { onboardingCreateRecurrenceAction } from "@/lib/actions/onboarding";
 import { onboardingContent } from "@/lib/content/onboarding";
-import { localTodayIso } from "@/lib/dates/isoDate";
+import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import { RecurrenceForm } from "@/features/planificacion/components/RecurrenceForm";
 import { OnboardingSkip } from "@/features/onboarding/components/OnboardingSkip";
 import { OnboardingStepHeader } from "@/features/onboarding/components/OnboardingStepHeader";
@@ -30,7 +30,7 @@ export default async function OnboardingRecurrencePage() {
     redirect("/onboarding");
   }
 
-  const today = localTodayIso();
+  const today = await requestTodayIso();
   const dueDay = Number(today.slice(8, 10));
   const dueMonth = Number(today.slice(5, 7));
 

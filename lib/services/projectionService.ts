@@ -10,7 +10,8 @@ import type {
 import { PROJECTION_HORIZONS } from "@/features/proyeccion/types";
 import { closeOnForOccurredOn, dueOnForClose } from "@/lib/cards/cycleDates";
 import type { Currency } from "@/lib/db/enums";
-import { addYearMonths, localTodayIso, yearMonthFromIso } from "@/lib/dates/isoDate";
+import { addYearMonths, yearMonthFromIso } from "@/lib/dates/isoDate";
+import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import { listActiveCreditCards } from "@/lib/services/creditCardService";
 import { listActiveMoneyAccounts } from "@/lib/services/moneyAccountService";
 import { listOccurrencesInRange } from "@/lib/services/recurrenceService";
@@ -235,7 +236,7 @@ export async function getProjection(
   userId: string,
   horizon: ProjectionHorizon,
 ): Promise<ProjectionResult> {
-  const startMonth = yearMonthFromIso(localTodayIso());
+  const startMonth = yearMonthFromIso(await requestTodayIso());
   const lastMonth = addYearMonths(startMonth, horizon - 1);
   const [accounts, cards, occurrences] = await Promise.all([
     listActiveMoneyAccounts(userId),

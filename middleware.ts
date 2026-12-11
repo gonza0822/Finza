@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionCookieName } from "@/lib/auth/sessionCookie";
+import { TIME_ZONE_COOKIE, TIME_ZONE_HEADER, parseTimeZone } from "@/lib/dates/timeZone";
 
 /** Redirects unauthenticated visits to signed-in routes toward /login (cookie presence only). */
 export function middleware(request: NextRequest) {
@@ -9,6 +10,10 @@ export function middleware(request: NextRequest) {
     "x-finza-href",
     `${request.nextUrl.pathname}${request.nextUrl.search}`,
   );
+  const timeZone = parseTimeZone(request.cookies.get(TIME_ZONE_COOKIE)?.value);
+  if (timeZone) {
+    requestHeaders.set(TIME_ZONE_HEADER, timeZone);
+  }
 
   const token = request.cookies.get(getSessionCookieName());
   if (!token) {

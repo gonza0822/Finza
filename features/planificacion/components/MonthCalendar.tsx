@@ -5,7 +5,8 @@ import Link from "next/link";
 import { confirmOccurrenceAction, omitOccurrenceAction } from "@/lib/actions/recurrence";
 import { planificacionContent } from "@/lib/content/planificacion";
 import { formatMoney } from "@/lib/money/format";
-import { localTodayIso, yearMonthFromIso } from "@/lib/dates/isoDate";
+import { yearMonthFromIso } from "@/lib/dates/isoDate";
+import { useDeviceTodayIso } from "@/lib/dates/useDeviceTodayIso";
 import type { CalendarDayEvent } from "@/features/planificacion/budgetTypes";
 
 interface MonthCalendarProps {
@@ -42,7 +43,7 @@ function cellsForMonth(yearMonth: string): CalendarCell[] {
 
 /** Month grid of recurrences and card dues; a selected day lists confirm/omit. */
 export function MonthCalendar({ yearMonth, events }: MonthCalendarProps) {
-  const today = localTodayIso();
+  const today = useDeviceTodayIso();
   const eventsByDay = useMemo(() => {
     const map = new Map<string, CalendarDayEvent[]>();
     for (const event of events) {

@@ -13,6 +13,7 @@ import {
 import { accountsContent } from "@/lib/content/accounts";
 import { movementsContent } from "@/lib/content/movements";
 import { formatIsoDateEsAr } from "@/lib/dates/isoDate";
+import { useDeviceTodayIso } from "@/lib/dates/useDeviceTodayIso";
 import { formatMoney } from "@/lib/money/format";
 import { centsToInputValue, parseMoneyToCents } from "@/lib/money/parse";
 import { splitInstallmentCents } from "@/lib/cards/splitInstallments";
@@ -126,7 +127,7 @@ function implicitRateHint(
 
 /** Ledger form; fields change by type. Draft survives route changes until saved. */
 export function MovementForm({
-  today,
+  today: serverToday,
   accounts,
   cards,
   categories,
@@ -143,6 +144,7 @@ export function MovementForm({
     NonNullable<MovementFormState["fieldErrors"]>
   >({});
   const [paymentChoiceId, setPaymentChoiceId] = useState("");
+  const today = useDeviceTodayIso(serverToday);
 
   const types = visibleLedgerTypes(accounts, cards);
   const type = types.includes(draft.type) ? draft.type : (types[0] ?? "gasto");

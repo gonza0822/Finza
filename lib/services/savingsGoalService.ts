@@ -2,12 +2,8 @@ import { Op, type Transaction } from "sequelize";
 import { getSequelize } from "@/lib/db/sequelize";
 import { getModels } from "@/lib/db/models";
 import { GOAL_SOFT_COMMIT_STATUSES, type Currency, type GoalStatus } from "@/lib/db/enums";
-import {
-  localTodayIso,
-  monthsInclusive,
-  startOfYearMonth,
-  yearMonthFromIso,
-} from "@/lib/dates/isoDate";
+import { monthsInclusive, startOfYearMonth, yearMonthFromIso } from "@/lib/dates/isoDate";
+import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import { centsToDecimalString, decimalToCents } from "@/lib/money/parse";
 import type {
   AssignSavingsGoalInput,
@@ -77,7 +73,7 @@ function nextStatus(current: GoalStatus, assignedCents: number, targetCents: num
 }
 
 /** Remaining, monthly needed and bar percent for the goal card/detail. */
-function toPublic(row: GoalRow, todayMonth = yearMonthFromIso(localTodayIso())): PublicSavingsGoal {
+function toPublic(row: GoalRow, todayMonth: string): PublicSavingsGoal {
   const targetCents = decimalToCents(row.targetAmount);
   const assignedCents = decimalToCents(row.assignedAmount);
   const remainingCents = Math.max(0, targetCents - assignedCents);
@@ -119,7 +115,8 @@ export async function listSavingsGoals(userId: string): Promise<PublicSavingsGoa
     where: { userId, status: { [Op.ne]: "cancelado" } },
     order: [["targetOn", "ASC"], ["createdAt", "ASC"]],
   });
-  const mapped = rows.map((row) => toPublic(row.get({ plain: true }) as GoalRow));
+  const todayMonth = yearMonthFromIso(await requestTodayIso());
+  const mapped = rows.map((row) => toPublic(row.get({ plain: true }) as GoalRow, todayMonth));
   mapped.sort(
     (a, b) =>
       STATUS_ORDER[a.status as Exclude<GoalStatus, "cancelado">] -
@@ -139,7 +136,7 @@ export async function getSavingsGoal(userId: string, id: string): Promise<Public
   if (!found) {
     return null;
   }
-  return toPublic(found.get({ plain: true }) as GoalRow);
+  return toPublic(found.get({ plain: true }) as GoalRow, yearMonthFromIso(await requestTodayIso()));
 }
 
 /** Assigned amounts that still subtract from Libre (activo + alcanzado). */
@@ -192,7 +189,7 @@ export async function createSavingsGoal(
       { transaction },
     );
   });
-  return toPublic(created.get({ plain: true }) as GoalRow);
+  return toPublic(created.get({ plain: true }) as GoalRow, yearMonthFromIso(await requestTodayIso()));
 }
 
 /** Updates name, target, currency and due month of an owned goal. */
@@ -219,7 +216,7 @@ export async function updateSavingsGoal(
     await found.save({ transaction });
     return found;
   });
-  return toPublic(updated.get({ plain: true }) as GoalRow);
+  return toPublic(updated.get({ plain: true }) as GoalRow, yearMonthFromIso(await requestTodayIso()));
 }
 
 /** Adds to assigned without moving accounts; Libre may go negative. */
@@ -243,7 +240,7 @@ export async function assignToSavingsGoal(
     await found.save({ transaction });
     return found;
   });
-  return toPublic(updated.get({ plain: true }) as GoalRow);
+  return toPublic(updated.get({ plain: true }) as GoalRow, yearMonthFromIso(await requestTodayIso()));
 }
 
 /** Pauses an active goal so assigned stops counting as soft committed. */

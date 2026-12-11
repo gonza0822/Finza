@@ -1,10 +1,8 @@
-/** Local calendar date as YYYY-MM-DD (not UTC, so “today” matches the date picker). */
-export function localTodayIso(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+import { deviceTimeZone, todayIsoInTimeZone } from "@/lib/dates/timeZone";
+
+/** Today as YYYY-MM-DD in the device zone, or `timeZone` when the server passes the cookie. */
+export function localTodayIso(timeZone?: string): string {
+  return todayIsoInTimeZone(timeZone ?? deviceTimeZone());
 }
 
 /** True when the string is a real calendar day in YYYY-MM-DD. */

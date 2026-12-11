@@ -20,6 +20,7 @@ import {
   MovementSameAccountError,
   voidMovement,
 } from "@/lib/services/movementService";
+import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import { createMovementSchema, movementIdSchema } from "@/lib/validators/movement";
 import type { MovementFormState } from "@/features/movements/types";
 
@@ -145,7 +146,7 @@ export async function createMovementAction(
   formData: FormData,
 ): Promise<MovementFormState> {
   const userId = await requireUserId();
-  const parsed = createMovementSchema.safeParse(payloadFromForm(formData));
+  const parsed = createMovementSchema(await requestTodayIso()).safeParse(payloadFromForm(formData));
   if (!parsed.success) {
     return {
       error: movementsContent.errors.invalidInput,

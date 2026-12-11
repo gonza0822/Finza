@@ -4,7 +4,7 @@ import { Wallet } from "lucide-react";
 import { requireUserId } from "@/lib/auth/requireUser";
 import { createRecurrenceRuleAction } from "@/lib/actions/recurrence";
 import { planificacionContent } from "@/lib/content/planificacion";
-import { localTodayIso } from "@/lib/dates/isoDate";
+import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import { EmptySection } from "@/features/shell/components/EmptySection";
 import { AccountPageHeader } from "@/features/accounts/components/AccountPageHeader";
 import { RecurrenceForm } from "@/features/planificacion/components/RecurrenceForm";
@@ -47,7 +47,7 @@ export default async function NuevaRecurrenciaPage() {
     );
   }
 
-  const today = localTodayIso();
+  const today = await requestTodayIso();
   const dueDay = Number(today.slice(8, 10));
   const dueMonth = Number(today.slice(5, 7));
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Wallet } from "lucide-react";
 import { requireUserId } from "@/lib/auth/requireUser";
 import { LEDGER_TYPES, type LedgerType } from "@/lib/db/enums";
-import { localTodayIso } from "@/lib/dates/isoDate";
+import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import { movementsContent } from "@/lib/content/movements";
 import { createMovementAction } from "@/lib/actions/movements";
 import { EmptySection } from "@/features/shell/components/EmptySection";
@@ -67,7 +67,7 @@ export default async function NuevoMovimientoPage({ searchParams }: NuevoMovimie
       />
       <div className="rounded-3xl border border-primary/10 bg-surface/90 p-6 shadow-md sm:p-8">
         <MovementForm
-          today={localTodayIso()}
+          today={await requestTodayIso()}
           accounts={accounts}
           cards={cards}
           categories={categories}

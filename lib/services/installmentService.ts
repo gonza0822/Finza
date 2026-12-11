@@ -8,7 +8,7 @@ import {
 import { splitInstallmentCents } from "@/lib/cards/splitInstallments";
 import { getModels } from "@/lib/db/models";
 import type { InstallmentStatus, LedgerType, MovementStatus } from "@/lib/db/enums";
-import { localTodayIso } from "@/lib/dates/isoDate";
+import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import { centsToDecimalString, decimalToCents } from "@/lib/money/parse";
 import {
   ensureCycleForCloseOn,
@@ -60,7 +60,7 @@ export async function createInstallmentsForCreditGasto(
 ): Promise<{ id: string; closeOn: string; dueOn: string }> {
   const first = await ensureCycleForOccurredOn(card, occurredOn, transaction);
   const parts = splitInstallmentCents(decimalToCents(amountDecimal), installmentCount);
-  const today = localTodayIso();
+  const today = await requestTodayIso();
   const { Installment } = getModels();
   const rows = [];
   for (let index = 0; index < installmentCount; index += 1) {
@@ -149,7 +149,7 @@ export async function syncInstallmentStatuses(
     .map((row) => decimalToCents(row.amount)));
 
   const remaining = remainingCentsByInstallment(imputable, payments, cardId);
-  const today = localTodayIso();
+  const today = await requestTodayIso();
 
   for (const row of installmentRows) {
     const plain = row.get({ plain: true }) as InstallmentPlain;

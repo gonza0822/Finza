@@ -13,7 +13,8 @@ import {
 } from "@/features/inicio/components/CurrencyTotalCard";
 import { getSituationTotals } from "@/lib/services/situationService";
 import { listBudgetsForMonth } from "@/lib/services/budgetService";
-import { localTodayIso, yearMonthFromIso } from "@/lib/dates/isoDate";
+import { yearMonthFromIso } from "@/lib/dates/isoDate";
+import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import { BudgetMonthSummary } from "@/features/inicio/components/BudgetMonthSummary";
 
 export const metadata: Metadata = appPageMetadata("inicio");
@@ -26,7 +27,7 @@ export default async function InicioPage() {
   const title = name ? `${appPages.inicio.hello}, ${name}` : appPages.inicio.hello;
   const [totals, budgets] = await Promise.all([
     getSituationTotals(userId),
-    listBudgetsForMonth(userId, yearMonthFromIso(localTodayIso())),
+    listBudgetsForMonth(userId, yearMonthFromIso(await requestTodayIso())),
   ]);
   const hasTotals = totals.ars !== null || totals.usd !== null;
 

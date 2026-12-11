@@ -1,7 +1,10 @@
 import localFont from "next/font/local";
 import type { Metadata } from "next";
+import Script from "next/script";
 import { StoreProvider } from "@/store/StoreProvider";
+import { TimeZoneCookie } from "@/features/shell/components/TimeZoneCookie";
 import { siteContent } from "@/lib/content/site";
+import { timeZoneCookieSetterScript } from "@/lib/dates/timeZone";
 import "./globals.css";
 
 const ibmPlexSans = localFont({
@@ -46,6 +49,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${ibmPlexSans.variable} h-full overflow-x-clip antialiased`}>
       <body className="flex min-h-full min-w-0 flex-col overflow-x-clip bg-background font-sans text-foreground">
+        <Script id="finza-tz" strategy="beforeInteractive">
+          {timeZoneCookieSetterScript()}
+        </Script>
+        <TimeZoneCookie />
         <StoreProvider>{children}</StoreProvider>
       </body>
     </html>

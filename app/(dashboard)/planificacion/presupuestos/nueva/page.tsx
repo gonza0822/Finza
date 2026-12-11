@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { requireUserId } from "@/lib/auth/requireUser";
 import { createBudgetAction } from "@/lib/actions/budgets";
 import { planificacionContent } from "@/lib/content/planificacion";
-import { isYearMonth, localTodayIso, yearMonthFromIso } from "@/lib/dates/isoDate";
+import { isYearMonth, yearMonthFromIso } from "@/lib/dates/isoDate";
+import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import { AccountPageHeader } from "@/features/accounts/components/AccountPageHeader";
 import { BudgetForm } from "@/features/planificacion/components/BudgetForm";
 import { listActiveCategories } from "@/lib/services/categoryService";
@@ -21,7 +22,7 @@ interface NuevaPresupuestoPageProps {
 export default async function NuevaPresupuestoPage({ searchParams }: NuevaPresupuestoPageProps) {
   const userId = await requireUserId();
   const mes = (await searchParams).mes;
-  const yearMonth = mes && isYearMonth(mes) ? mes : yearMonthFromIso(localTodayIso());
+  const yearMonth = mes && isYearMonth(mes) ? mes : yearMonthFromIso(await requestTodayIso());
   const [categories, currency] = await Promise.all([
     listActiveCategories(),
     getDefaultCurrency(userId),

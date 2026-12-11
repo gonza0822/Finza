@@ -1,10 +1,13 @@
+"use client";
+
 import { accountsContent } from "@/lib/content/accounts";
 import { cardsContent } from "@/lib/content/cards";
 import { metasContent } from "@/lib/content/metas";
 import { movementsContent } from "@/lib/content/movements";
 import { perfilContent } from "@/lib/content/perfil";
 import { planificacionContent } from "@/lib/content/planificacion";
-import { isYearMonth, localTodayIso, yearMonthFromIso } from "@/lib/dates/isoDate";
+import { isYearMonth, yearMonthFromIso } from "@/lib/dates/isoDate";
+import { useDeviceTodayIso } from "@/lib/dates/useDeviceTodayIso";
 import { parsePlanningTab } from "@/features/planificacion/planningHref";
 import { MasScreen } from "@/features/mas/components/MasScreen";
 import { CategoriasPageSkeleton } from "@/features/shell/components/skeletons/CategoriasPageSkeleton";
@@ -72,16 +75,17 @@ const profileFormLabels = [
   perfilContent.currencyLabel,
 ] as const;
 
-function monthFromSearch(search: string): string {
+function monthFromSearch(search: string, today: string): string {
   const mes = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search).get("mes");
   if (mes && isYearMonth(mes)) {
     return mes;
   }
-  return yearMonthFromIso(localTodayIso());
+  return yearMonthFromIso(today);
 }
 
 /** Picks the destination page chrome; shimmer only where MySQL values will land. */
 export function DashboardPageSkeleton({ path = "/inicio", search = "" }: DashboardPageSkeletonProps) {
+  const today = useDeviceTodayIso();
   const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
 
   if (path.startsWith("/onboarding")) {
@@ -199,7 +203,7 @@ export function DashboardPageSkeleton({ path = "/inicio", search = "" }: Dashboa
     return (
       <PlanificacionPageSkeleton
         tab={parsePlanningTab(params.get("tab") ?? undefined)}
-        yearMonth={monthFromSearch(search)}
+        yearMonth={monthFromSearch(search, today)}
       />
     );
   }

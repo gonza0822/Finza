@@ -1,13 +1,16 @@
 import { z } from "zod";
-import { isIsoCalendarDate, localTodayIso } from "@/lib/dates/isoDate";
+import { isIsoCalendarDate } from "@/lib/dates/isoDate";
 import { MAX_INSTALLMENT_COUNT } from "@/lib/db/enums";
 import { centsToDecimalString, parseMoneyToCents } from "@/lib/money/parse";
 
-const occurredOn = z
-  .string()
-  .trim()
-  .refine((value) => isIsoCalendarDate(value), { message: "invalid_date" })
-  .refine((value) => value <= localTodayIso(), { message: "future_date" });
+/** Book date that is a real calendar day and not after this request’s “hoy”. */
+function occurredOnField(today: string) {
+  return z
+    .string()
+    .trim()
+    .refine((value) => isIsoCalendarDate(value), { message: "invalid_date" })
+    .refine((value) => value <= today, { message: "future_date" });
+}
 
 const notesOptional = z
   .string()
@@ -59,80 +62,82 @@ const installmentCount = z
     return value;
   });
 
-const consumptionAccountFields = {
-  paidWith: z.literal("cuenta"),
-  accountId: z.string().uuid(),
-  categoryId: z.string().uuid(),
-  amount: positiveMoney,
-  occurredOn,
-  notes: notesOptional,
-};
-
-const consumptionCardFields = {
-  paidWith: z.literal("tarjeta"),
-  creditCardId: z.string().uuid(),
-  categoryId: z.string().uuid(),
-  amount: positiveMoney,
-  occurredOn,
-  notes: notesOptional,
-  installmentCount,
-};
-
-export const createMovementSchema = z.union([
-  z.object({ type: z.literal("gasto"), ...consumptionAccountFields }).strict(),
-  z.object({ type: z.literal("gasto"), ...consumptionCardFields }).strict(),
-  z
-    .object({
-      type: z.literal("ingreso"),
-      accountId: z.string().uuid(),
-      categoryId: z.string().uuid(),
-      amount: positiveMoney,
-      occurredOn,
-      notes: notesOptional,
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("transferencia"),
-      accountId: z.string().uuid(),
-      counterAccountId: z.string().uuid(),
-      amount: positiveMoney,
-      occurredOn,
-      notes: notesOptional,
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("conversion"),
-      accountId: z.string().uuid(),
-      counterAccountId: z.string().uuid(),
-      amount: positiveMoney,
-      counterAmount: positiveMoney,
-      occurredOn,
-      notes: notesOptional,
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("ajuste"),
-      accountId: z.string().uuid(),
-      observedBalance: observedMoney,
-      occurredOn,
-      notes: notesRequired,
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("pago_tarjeta"),
-      creditCardId: z.string().uuid(),
-      accountId: z.string().uuid(),
-      amount: positiveMoney,
-      occurredOn,
-      notes: notesOptional,
-    })
-    .strict(),
-]);
+/** Ledger create payload; `today` is the visitor’s calendar day. */
+export function createMovementSchema(today: string) {
+  const occurredOn = occurredOnField(today);
+  const consumptionAccountFields = {
+    paidWith: z.literal("cuenta"),
+    accountId: z.string().uuid(),
+    categoryId: z.string().uuid(),
+    amount: positiveMoney,
+    occurredOn,
+    notes: notesOptional,
+  };
+  const consumptionCardFields = {
+    paidWith: z.literal("tarjeta"),
+    creditCardId: z.string().uuid(),
+    categoryId: z.string().uuid(),
+    amount: positiveMoney,
+    occurredOn,
+    notes: notesOptional,
+    installmentCount,
+  };
+  return z.union([
+    z.object({ type: z.literal("gasto"), ...consumptionAccountFields }).strict(),
+    z.object({ type: z.literal("gasto"), ...consumptionCardFields }).strict(),
+    z
+      .object({
+        type: z.literal("ingreso"),
+        accountId: z.string().uuid(),
+        categoryId: z.string().uuid(),
+        amount: positiveMoney,
+        occurredOn,
+        notes: notesOptional,
+      })
+      .strict(),
+    z
+      .object({
+        type: z.literal("transferencia"),
+        accountId: z.string().uuid(),
+        counterAccountId: z.string().uuid(),
+        amount: positiveMoney,
+        occurredOn,
+        notes: notesOptional,
+      })
+      .strict(),
+    z
+      .object({
+        type: z.literal("conversion"),
+        accountId: z.string().uuid(),
+        counterAccountId: z.string().uuid(),
+        amount: positiveMoney,
+        counterAmount: positiveMoney,
+        occurredOn,
+        notes: notesOptional,
+      })
+      .strict(),
+    z
+      .object({
+        type: z.literal("ajuste"),
+        accountId: z.string().uuid(),
+        observedBalance: observedMoney,
+        occurredOn,
+        notes: notesRequired,
+      })
+      .strict(),
+    z
+      .object({
+        type: z.literal("pago_tarjeta"),
+        creditCardId: z.string().uuid(),
+        accountId: z.string().uuid(),
+        amount: positiveMoney,
+        occurredOn,
+        notes: notesOptional,
+      })
+      .strict(),
+  ]);
+}
 
 export const movementIdSchema = z.object({ id: z.string().uuid() }).strict();
 
-export type CreateMovementInput = z.infer<typeof createMovementSchema>;
+export type CreateMovementInput = z.infer<ReturnType<typeof createMovementSchema>>;
