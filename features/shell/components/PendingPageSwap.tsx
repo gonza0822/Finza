@@ -21,7 +21,7 @@ function readLoadedHref(root: HTMLElement | null): string | null {
   return last?.getAttribute("data-loaded-href") ?? null;
 }
 
-/** Covers stale tab HTML with the destination skeleton until the new RSC marker lands. */
+/** Paints destination chrome on click; drops as soon as the App Router path or RSC marker catches up. */
 export function PendingPageSwap({ children }: PendingPageSwapProps) {
   const dispatch = useAppDispatch();
   const pathname = usePathname();
@@ -32,13 +32,11 @@ export function PendingPageSwap({ children }: PendingPageSwapProps) {
   const pending = pendingHref ? splitHref(pendingHref) : null;
   const arrivedOnPendingPath =
     Boolean(pending) && previousPathRef.current !== pathname && pathname === pending?.path;
-  const isQueryPending = Boolean(
-    pendingHref &&
-      pending &&
-      pending.path === pathname &&
-      pendingHref !== loadedHref &&
-      !arrivedOnPendingPath,
+  const waitingForPath = Boolean(pending && pending.path !== pathname);
+  const waitingForQuery = Boolean(
+    pendingHref && pending && pending.path === pathname && pendingHref !== loadedHref && !arrivedOnPendingPath,
   );
+  const isPending = waitingForPath || waitingForQuery;
 
   useLayoutEffect(() => {
     if (pendingHref && previousPathRef.current !== pathname && pathname === splitHref(pendingHref).path) {
@@ -76,12 +74,12 @@ export function PendingPageSwap({ children }: PendingPageSwapProps) {
     <>
       <div
         ref={liveRef}
-        className={isQueryPending ? "hidden" : undefined}
-        aria-hidden={isQueryPending || undefined}
+        className={isPending ? "hidden" : undefined}
+        aria-hidden={isPending || undefined}
       >
         {children}
       </div>
-      {isQueryPending && pending ? (
+      {isPending && pending ? (
         <div data-pending-swap={pendingHref}>
           <DashboardPageSkeleton path={pending.path} search={pending.search} />
         </div>
