@@ -22,6 +22,10 @@ export interface PublicMovement {
   installmentCount: number;
 }
 
+export interface VoidMovementState {
+  error?: string;
+}
+
 export interface MovementFormState {
   error?: string;
   fieldErrors?: {

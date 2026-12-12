@@ -175,7 +175,7 @@ export async function createRecurrenceRuleAction(
     return mapSaveError(error);
   }
   revalidatePlanning();
-  redirect("/planificacion?tab=recurrentes");
+  redirect("/planificacion?tab=recurrentes&ok=1");
 }
 
 /** Updates an owned recurrence rule. */

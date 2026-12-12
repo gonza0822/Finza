@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 import { formatIsoDateEsAr } from "@/lib/dates/isoDate";
@@ -17,6 +18,8 @@ import {
   countActiveFilters,
   emptyMovementFilters,
   filterMovements,
+  movementSearchHref,
+  parseMovementSearch,
   type MovementFilters,
 } from "@/features/movements/filterMovements";
 import { VoidMovementButton } from "@/features/movements/components/VoidMovementButton";
@@ -105,6 +108,9 @@ interface MovementBookProps {
   categories: PublicCategory[];
   hideAccountFilter?: boolean;
   tableCaption?: string;
+  persistInUrl?: boolean;
+  initialQuery?: string;
+  initialFilters?: MovementFilters;
 }
 
 const headerClass: Record<string, string> = {
@@ -133,9 +139,31 @@ export function MovementBook({
   categories,
   hideAccountFilter = false,
   tableCaption,
+  persistInUrl = false,
+  initialQuery = "",
+  initialFilters = emptyMovementFilters,
 }: MovementBookProps) {
-  const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<MovementFilters>(emptyMovementFilters);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [query, setQuery] = useState(initialQuery);
+  const [filters, setFilters] = useState<MovementFilters>(initialFilters);
+
+  // Keep search and filters in the URL so leaving and coming back restores them.
+  useEffect(() => {
+    if (!persistInUrl) {
+      return;
+    }
+    const handle = window.setTimeout(() => {
+      const nextHref = movementSearchHref(pathname, query, filters);
+      const parsed = parseMovementSearch(new URLSearchParams(window.location.search));
+      const currentHref = movementSearchHref(pathname, parsed.query, parsed.filters);
+      if (nextHref === currentHref) {
+        return;
+      }
+      router.replace(nextHref, { scroll: false });
+    }, 300);
+    return () => window.clearTimeout(handle);
+  }, [filters, pathname, persistInUrl, query, router]);
 
   const filtered = useMemo(
     () => filterMovements(movements, query, filters),

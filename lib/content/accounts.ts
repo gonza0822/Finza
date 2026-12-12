@@ -1,6 +1,7 @@
 export const accountsContent = {
   listTitle: "Cuentas",
   addAccount: "Agregar cuenta",
+  saved: "Listo. La cuenta ya está.",
   newTitle: "Nueva cuenta",
   newMetaTitle: "Nueva cuenta — Finza",
   newMetaDescription: "Agregá una cuenta en pesos o en dólares. El saldo se muestra en su moneda.",

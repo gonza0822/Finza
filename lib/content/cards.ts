@@ -1,6 +1,7 @@
 export const cardsContent = {
   listTitle: "Tarjetas",
   addCard: "Agregar tarjeta",
+  saved: "Listo. La tarjeta ya está.",
   newTitle: "Nueva tarjeta",
   newMetaTitle: "Nueva tarjeta — Finza",
   newMetaDescription:

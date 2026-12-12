@@ -80,7 +80,7 @@ export async function createMoneyAccountAction(
   }
 
   revalidatePath("/cuentas");
-  redirect("/cuentas");
+  redirect("/cuentas?ok=1");
 }
 
 /** Updates an owned money account. */

@@ -1,9 +1,9 @@
 # Fase actual
 
-**Siguiente a hacer:** 18 Menos espera al cambiar de pantalla
+**Siguiente a hacer:** 19 Cierre de lo que hacés todos los días
 
 **Estado:** publicado + escritorio + Android  
-**Último cierre:** 17 Recurrentes que no mientan (confirmado)
+**Último cierre:** 18 Menos espera al cambiar de pantalla (confirmado)
 
 ## Hechas
 
@@ -28,6 +28,7 @@
 - App de escritorio (Electron + GitHub Release)
 - App Android (Capacitor + APK)
 - 17 Recurrentes que no mientan
+- 18 Menos espera al cambiar de pantalla
 
 ## Cómo actualizar
 

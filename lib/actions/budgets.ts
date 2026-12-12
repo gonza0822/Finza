@@ -99,7 +99,7 @@ export async function createBudgetAction(
     return mapSaveError(error);
   }
   revalidateBudgets();
-  redirectToMonth(parsed.data.yearMonth);
+  redirect(`/planificacion?tab=presupuestos&mes=${parsed.data.yearMonth}&ok=1`);
 }
 
 /** Updates an owned budget. */

@@ -22,7 +22,7 @@ import {
 } from "@/lib/services/movementService";
 import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import { createMovementSchema, movementIdSchema } from "@/lib/validators/movement";
-import type { MovementFormState } from "@/features/movements/types";
+import type { MovementFormState, VoidMovementState } from "@/features/movements/types";
 
 function readString(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -191,26 +191,33 @@ export async function createMovementAction(
   revalidatePath("/cuentas");
   revalidatePath("/tarjetas");
   revalidatePath("/inicio");
-  redirect("/movimientos");
+  redirect("/movimientos?ok=1");
 }
 
 /** Voids an owned confirmed movement so it stops affecting balances. */
-export async function voidMovementAction(formData: FormData): Promise<void> {
+export async function voidMovementAction(
+  _prev: VoidMovementState | undefined,
+  formData: FormData,
+): Promise<VoidMovementState> {
   const userId = await requireUserId();
   const parsed = movementIdSchema.safeParse({ id: readString(formData, "id") });
   if (!parsed.success) {
-    return;
+    return { error: movementsContent.errors.voidGeneric };
   }
   try {
     await voidMovement(userId, parsed.data.id);
   } catch (error: unknown) {
-    if (error instanceof MovementNotFoundError || error instanceof MovementAlreadyVoidedError) {
-      return;
+    if (error instanceof MovementAlreadyVoidedError) {
+      return { error: movementsContent.errors.alreadyVoided };
     }
-    throw error;
+    if (error instanceof MovementNotFoundError) {
+      return { error: movementsContent.errors.notFound };
+    }
+    return { error: movementsContent.errors.voidGeneric };
   }
   revalidatePath("/movimientos");
   revalidatePath("/cuentas");
   revalidatePath("/tarjetas");
   revalidatePath("/inicio");
+  return {};
 }

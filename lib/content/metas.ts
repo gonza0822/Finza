@@ -1,6 +1,7 @@
 export const metasContent = {
   listTitle: "Metas",
   addGoal: "Agregar objetivo",
+  saved: "Listo. El objetivo ya está.",
   emptyTitle: "Metas",
   emptyBody: "Todavía no tenés objetivos de ahorro. Cuando armes uno, vas a ver el progreso acá.",
   newTitle: "Nuevo objetivo",

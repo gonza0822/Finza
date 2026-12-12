@@ -46,3 +46,15 @@ const movementDraftSlice = createSlice({
 
 export const { patchMovementDraft, clearMovementDraft } = movementDraftSlice.actions;
 export const movementDraftReducer = movementDraftSlice.reducer;
+
+/** True when the user typed something worth keeping besides the default type. */
+export function isMeaningfulMovementDraft(draft: MovementDraftState): boolean {
+  if (draft.amount.trim()) return true;
+  if (draft.counterAmount.trim()) return true;
+  if (draft.observedBalance.trim()) return true;
+  if (draft.notes.trim()) return true;
+  if (draft.categoryId) return true;
+  if (draft.counterAccountId) return true;
+  if (draft.installmentCount.trim() && draft.installmentCount !== "1") return true;
+  return false;
+}

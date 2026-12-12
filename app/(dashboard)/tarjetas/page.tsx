@@ -5,15 +5,22 @@ import { requireUserId } from "@/lib/auth/requireUser";
 import { cardsContent } from "@/lib/content/cards";
 import { appPageMetadata } from "@/features/shell/pageMetadata";
 import { EmptySection } from "@/features/shell/components/EmptySection";
+import { OkNotice } from "@/features/shell/components/OkNotice";
 import { CardGroup } from "@/features/cards/components/CardGroup";
 import { splitCards } from "@/features/cards/splitCards";
+import { isOkQuery } from "@/lib/http/okQuery";
 import { listCreditCards } from "@/lib/services/creditCardService";
 
 export const metadata: Metadata = appPageMetadata("tarjetas");
 
+interface TarjetasPageProps {
+  searchParams: Promise<{ ok?: string }>;
+}
+
 /** Lists credit cards grouped by currency, without mixing pesos and dollars. */
-export default async function TarjetasPage() {
+export default async function TarjetasPage({ searchParams }: TarjetasPageProps) {
   const userId = await requireUserId();
+  const showSaved = isOkQuery((await searchParams).ok);
   const cards = await listCreditCards(userId);
   const { ars, usd, archived } = splitCards(cards);
 
@@ -45,6 +52,8 @@ export default async function TarjetasPage() {
           {cardsContent.addCard}
         </Link>
       </div>
+
+      {showSaved ? <OkNotice message={cardsContent.saved} /> : null}
 
       <CardGroup title={cardsContent.groupArs} cards={ars} />
       <CardGroup title={cardsContent.groupUsd} cards={usd} />

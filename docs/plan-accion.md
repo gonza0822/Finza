@@ -382,6 +382,6 @@ Estado vivo: `docs/fase-actual.md`.
 - [x] 15 Proyección
 - [x] 16 Config y cierre MVP
 - [x] 17 Recurrentes que no mientan
-- [ ] 18 Menos espera al cambiar de pantalla
+- [x] 18 Menos espera al cambiar de pantalla
 - [ ] 19 Cierre de lo que hacés todos los días
 - [ ] 20 Paginar Movimientos cuando el historial crezca

@@ -6,6 +6,7 @@ import { planificacionContent } from "@/lib/content/planificacion";
 import { isYearMonth, yearMonthFromIso } from "@/lib/dates/isoDate";
 import { requestTodayIso } from "@/lib/dates/requestTimeZone";
 import { EmptySection } from "@/features/shell/components/EmptySection";
+import { OkNotice } from "@/features/shell/components/OkNotice";
 import { appPageMetadata } from "@/features/shell/pageMetadata";
 import { MonthOccurrenceList } from "@/features/planificacion/components/MonthOccurrenceList";
 import { RecurrenceRuleList } from "@/features/planificacion/components/RecurrenceRuleList";
@@ -19,6 +20,7 @@ import {
   type PlanningAviso,
 } from "@/features/planificacion/planningHref";
 import { LoadedHrefMarker } from "@/features/shell/LoadedHrefMarker";
+import { isOkQuery } from "@/lib/http/okQuery";
 import { listActiveCreditCards } from "@/lib/services/creditCardService";
 import { listActiveMoneyAccounts } from "@/lib/services/moneyAccountService";
 import { listMonthOccurrences, listRecurrenceRules } from "@/lib/services/recurrenceService";
@@ -33,7 +35,7 @@ import type {
 export const metadata: Metadata = appPageMetadata("planificacion");
 
 interface PlanificacionPageProps {
-  searchParams: Promise<{ mes?: string; tab?: string; aviso?: string }>;
+  searchParams: Promise<{ mes?: string; tab?: string; aviso?: string; ok?: string }>;
 }
 
 function avisoMessage(aviso: PlanningAviso): string {
@@ -63,6 +65,7 @@ export default async function PlanificacionPage({ searchParams }: PlanificacionP
   const yearMonth = monthFromParam(params.mes, await requestTodayIso());
   const tab = parsePlanningTab(params.tab);
   const aviso = parsePlanningAviso(params.aviso);
+  const showSaved = isOkQuery(params.ok);
   const [accounts, cards] = await Promise.all([
     listActiveMoneyAccounts(userId),
     listActiveCreditCards(userId),
@@ -131,6 +134,11 @@ export default async function PlanificacionPage({ searchParams }: PlanificacionP
         >
           {avisoMessage(aviso)}
         </p>
+      ) : null}
+      {showSaved && (tab === "presupuestos" || tab === "recurrentes") ? (
+        <OkNotice
+          message={tab === "presupuestos" ? planificacionContent.savedBudget : planificacionContent.savedRule}
+        />
       ) : null}
 
       <PlanningTabs tab={tab} yearMonth={yearMonth} />

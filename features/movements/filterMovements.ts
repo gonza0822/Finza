@@ -1,5 +1,5 @@
 import { LEDGER_TYPES, type LedgerType } from "@/lib/db/enums";
-import { formatIsoDateEsAr } from "@/lib/dates/isoDate";
+import { formatIsoDateEsAr, isIsoCalendarDate } from "@/lib/dates/isoDate";
 import { parseMoneyToCents } from "@/lib/money/parse";
 import { movementsContent } from "@/lib/content/movements";
 import type { PublicMovement } from "@/features/movements/types";
@@ -26,6 +26,110 @@ export const emptyMovementFilters: MovementFilters = {
   dateFrom: "",
   dateTo: "",
 };
+
+const FILTER_UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const QUERY_MAX = 120;
+const MONEY_MAX = 32;
+
+export type MovementSearchParams = {
+  q?: string | string[];
+  min?: string | string[];
+  max?: string | string[];
+  cuenta?: string | string[];
+  cat?: string | string[];
+  tipo?: string | string[];
+  desde?: string | string[];
+  hasta?: string | string[];
+};
+
+/** Picks a single string from a query value that Next may pass as an array. */
+function firstQueryString(value: string | string[] | undefined): string {
+  if (typeof value === "string") {
+    return value;
+  }
+  if (Array.isArray(value) && typeof value[0] === "string") {
+    return value[0];
+  }
+  return "";
+}
+
+/** Reads one allowlisted query key from the book URL. */
+function readSearchValue(
+  input: URLSearchParams | MovementSearchParams,
+  key: keyof MovementSearchParams,
+): string {
+  if (input instanceof URLSearchParams) {
+    return input.get(key) ?? "";
+  }
+  return firstQueryString(input[key]);
+}
+
+/** True when the value is a UUID v1–v8, so random query ids never hit the filter. */
+function isFilterUuid(value: string): boolean {
+  return FILTER_UUID_RE.test(value);
+}
+
+/** Reads allowlisted book search/filters from the URL; drops anything else. */
+export function parseMovementSearch(
+  input: URLSearchParams | MovementSearchParams,
+): { query: string; filters: MovementFilters } {
+  const type = readSearchValue(input, "tipo");
+  const categoryId = readSearchValue(input, "cat");
+  const accountId = readSearchValue(input, "cuenta");
+  const dateFrom = readSearchValue(input, "desde");
+  const dateTo = readSearchValue(input, "hasta");
+  return {
+    query: readSearchValue(input, "q").slice(0, QUERY_MAX),
+    filters: {
+      amountMin: readSearchValue(input, "min").slice(0, MONEY_MAX),
+      amountMax: readSearchValue(input, "max").slice(0, MONEY_MAX),
+      accountId: isFilterUuid(accountId) ? accountId : "",
+      categoryId: categoryId === NONE_CATEGORY || isFilterUuid(categoryId) ? categoryId : "",
+      type: LEDGER_TYPES.includes(type as LedgerType) ? (type as LedgerType) : "",
+      dateFrom: isIsoCalendarDate(dateFrom) ? dateFrom : "",
+      dateTo: isIsoCalendarDate(dateTo) ? dateTo : "",
+    },
+  };
+}
+
+/** Builds a book URL with only allowlisted query keys. */
+export function movementSearchHref(
+  pathname: string,
+  query: string,
+  filters: MovementFilters,
+): string {
+  const params = new URLSearchParams();
+  const trimmedQuery = query.trim().slice(0, QUERY_MAX);
+  if (trimmedQuery) {
+    params.set("q", trimmedQuery);
+  }
+  const amountMin = filters.amountMin.trim().slice(0, MONEY_MAX);
+  if (amountMin) {
+    params.set("min", amountMin);
+  }
+  const amountMax = filters.amountMax.trim().slice(0, MONEY_MAX);
+  if (amountMax) {
+    params.set("max", amountMax);
+  }
+  if (isFilterUuid(filters.accountId)) {
+    params.set("cuenta", filters.accountId);
+  }
+  if (filters.categoryId === NONE_CATEGORY || isFilterUuid(filters.categoryId)) {
+    params.set("cat", filters.categoryId);
+  }
+  if (LEDGER_TYPES.includes(filters.type as LedgerType)) {
+    params.set("tipo", filters.type);
+  }
+  if (isIsoCalendarDate(filters.dateFrom)) {
+    params.set("desde", filters.dateFrom);
+  }
+  if (isIsoCalendarDate(filters.dateTo)) {
+    params.set("hasta", filters.dateTo);
+  }
+  const serialized = params.toString();
+  return serialized ? `${pathname}?${serialized}` : pathname;
+}
 
 /** Folds accents and extra spaces so “jose” matches “José”. */
 function foldSearch(value: string): string {

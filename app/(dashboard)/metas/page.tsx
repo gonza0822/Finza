@@ -6,7 +6,9 @@ import { appPages } from "@/lib/content/app";
 import { metasContent } from "@/lib/content/metas";
 import { appPageMetadata } from "@/features/shell/pageMetadata";
 import { EmptySection } from "@/features/shell/components/EmptySection";
+import { OkNotice } from "@/features/shell/components/OkNotice";
 import { GoalList } from "@/features/metas/components/GoalList";
+import { isOkQuery } from "@/lib/http/okQuery";
 import { listSavingsGoals } from "@/lib/services/savingsGoalService";
 
 export const metadata: Metadata = appPageMetadata("metas");
@@ -14,9 +16,14 @@ export const metadata: Metadata = appPageMetadata("metas");
 const ctaClass =
   "inline-flex cursor-pointer items-center justify-center rounded-2xl bg-primary px-5 py-2.5 text-sm font-semibold text-cream transition-colors duration-200 hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:outline-none";
 
+interface MetasPageProps {
+  searchParams: Promise<{ ok?: string }>;
+}
+
 /** Lists savings overlays with progress; assigning does not move accounts. */
-export default async function MetasPage() {
+export default async function MetasPage({ searchParams }: MetasPageProps) {
   const userId = await requireUserId();
+  const showSaved = isOkQuery((await searchParams).ok);
   const goals = await listSavingsGoals(userId);
 
   if (goals.length === 0) {
@@ -41,6 +48,7 @@ export default async function MetasPage() {
           {metasContent.addGoal}
         </Link>
       </div>
+      {showSaved ? <OkNotice message={metasContent.saved} /> : null}
       <GoalList goals={goals} />
     </div>
   );

@@ -5,15 +5,22 @@ import { requireUserId } from "@/lib/auth/requireUser";
 import { accountsContent } from "@/lib/content/accounts";
 import { appPageMetadata } from "@/features/shell/pageMetadata";
 import { EmptySection } from "@/features/shell/components/EmptySection";
+import { OkNotice } from "@/features/shell/components/OkNotice";
 import { AccountGroup } from "@/features/accounts/components/AccountGroup";
 import { splitAccounts } from "@/features/accounts/splitAccounts";
+import { isOkQuery } from "@/lib/http/okQuery";
 import { listMoneyAccounts } from "@/lib/services/moneyAccountService";
 
 export const metadata: Metadata = appPageMetadata("cuentas");
 
+interface CuentasPageProps {
+  searchParams: Promise<{ ok?: string }>;
+}
+
 /** Lists money accounts grouped by currency, without a mixed total. */
-export default async function CuentasPage() {
+export default async function CuentasPage({ searchParams }: CuentasPageProps) {
   const userId = await requireUserId();
+  const showSaved = isOkQuery((await searchParams).ok);
   const accounts = await listMoneyAccounts(userId);
   const { ars, usd, archived } = splitAccounts(accounts);
 
@@ -49,6 +56,8 @@ export default async function CuentasPage() {
           {accountsContent.addAccount}
         </Link>
       </div>
+
+      {showSaved ? <OkNotice message={accountsContent.saved} /> : null}
 
       <AccountGroup title={accountsContent.groupArs} accounts={ars} />
       <AccountGroup title={accountsContent.groupUsd} accounts={usd} />

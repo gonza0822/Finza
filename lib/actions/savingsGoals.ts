@@ -98,7 +98,7 @@ export async function createSavingsGoalAction(
     return mapSaveError(error);
   }
   revalidateGoals();
-  redirect("/metas");
+  redirect("/metas?ok=1");
 }
 
 /** Updates an owned savings goal. */

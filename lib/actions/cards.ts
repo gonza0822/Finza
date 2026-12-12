@@ -104,7 +104,7 @@ export async function createCreditCardAction(
   }
 
   revalidatePath("/tarjetas");
-  redirect("/tarjetas");
+  redirect("/tarjetas?ok=1");
 }
 
 /** Updates an owned credit card. */

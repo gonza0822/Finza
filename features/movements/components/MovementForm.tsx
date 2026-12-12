@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, FileText } from "lucide-react";
 import {
   CONSUMPTION_TYPES,
   LEDGER_TYPES,
@@ -31,7 +31,11 @@ import {
 } from "@/features/movements/validateForm";
 import type { MovementFormState } from "@/features/movements/types";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { clearMovementDraft, patchMovementDraft } from "@/store/slices/movementDraftSlice";
+import {
+  clearMovementDraft,
+  isMeaningfulMovementDraft,
+  patchMovementDraft,
+} from "@/store/slices/movementDraftSlice";
 
 const fieldClass =
   "w-full rounded-2xl border bg-cream px-4 py-3 text-base text-foreground transition-colors duration-200 placeholder:text-muted/60 focus:ring-2 focus:outline-none disabled:opacity-60";
@@ -144,6 +148,7 @@ export function MovementForm({
     NonNullable<MovementFormState["fieldErrors"]>
   >({});
   const [paymentChoiceId, setPaymentChoiceId] = useState("");
+  const [showDraftNotice, setShowDraftNotice] = useState(() => isMeaningfulMovementDraft(draft));
   const today = useDeviceTodayIso(serverToday);
 
   const types = visibleLedgerTypes(accounts, cards);
@@ -339,6 +344,28 @@ export function MovementForm({
 
   return (
     <form action={formAction} noValidate onSubmit={onSubmit} className="flex flex-col gap-5">
+      {showDraftNotice ? (
+        <div
+          role="status"
+          className="flex flex-col gap-3 rounded-2xl border border-primary/15 bg-primary/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p className="flex items-start gap-2 text-sm text-foreground">
+            <FileText className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+            <span>{movementsContent.draftNotice}</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              dispatch(clearMovementDraft());
+              setShowDraftNotice(false);
+            }}
+            className="cursor-pointer self-start rounded-xl border-2 border-primary px-3 py-1.5 text-xs font-semibold text-primary transition-colors duration-200 hover:bg-cream focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none sm:self-auto"
+          >
+            {movementsContent.draftDiscard}
+          </button>
+        </div>
+      ) : null}
+
       {state?.error ? (
         <p
           role="alert"

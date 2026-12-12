@@ -5,16 +5,26 @@ import { requireUserId } from "@/lib/auth/requireUser";
 import { movementsContent } from "@/lib/content/movements";
 import { appPageMetadata } from "@/features/shell/pageMetadata";
 import { EmptySection } from "@/features/shell/components/EmptySection";
+import { OkNotice } from "@/features/shell/components/OkNotice";
 import { MovementBook } from "@/features/movements/components/MovementBook";
+import { parseMovementSearch, type MovementSearchParams } from "@/features/movements/filterMovements";
+import { isOkQuery } from "@/lib/http/okQuery";
 import { listActiveCategories } from "@/lib/services/categoryService";
 import { listActiveMoneyAccounts } from "@/lib/services/moneyAccountService";
 import { listMovements } from "@/lib/services/movementService";
 
 export const metadata: Metadata = appPageMetadata("movimientos");
 
+interface MovimientosPageProps {
+  searchParams: Promise<MovementSearchParams & { ok?: string }>;
+}
+
 /** Lists confirmed gastos and ingresos, or an empty book with a next step. */
-export default async function MovimientosPage() {
+export default async function MovimientosPage({ searchParams }: MovimientosPageProps) {
   const userId = await requireUserId();
+  const params = await searchParams;
+  const { query, filters } = parseMovementSearch(params);
+  const showSaved = isOkQuery(params.ok);
   const [movements, accounts, categories] = await Promise.all([
     listMovements(userId),
     listActiveMoneyAccounts(userId),
@@ -54,7 +64,14 @@ export default async function MovimientosPage() {
           {movementsContent.addMovement}
         </Link>
       </div>
-      <MovementBook movements={movements} categories={categories} />
+      {showSaved ? <OkNotice message={movementsContent.saved} /> : null}
+      <MovementBook
+        movements={movements}
+        categories={categories}
+        persistInUrl
+        initialQuery={query}
+        initialFilters={filters}
+      />
     </div>
   );
 }
