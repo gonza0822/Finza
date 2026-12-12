@@ -29,6 +29,12 @@ import {
   recurrenceRuleIdSchema,
 } from "@/lib/validators/recurrence";
 import type { RecurrenceFormState } from "@/features/planificacion/types";
+import { isYearMonth } from "@/lib/dates/isoDate";
+import {
+  parsePlanningTab,
+  planningHref,
+  type PlanningAviso,
+} from "@/features/planificacion/planningHref";
 
 function readString(formData: FormData, key: string): string {
   const value = formData.get(key);
@@ -118,6 +124,13 @@ function revalidatePlanning() {
   revalidatePath("/tarjetas");
 }
 
+/** Returns to the same planning tab/month after a confirm/omit failure. */
+function redirectToPlanning(formData: FormData, aviso: PlanningAviso): never {
+  const tab = parsePlanningTab(readString(formData, "tab") || undefined);
+  const mes = readString(formData, "mes");
+  redirect(planningHref(tab, isYearMonth(mes) ? mes : undefined, aviso));
+}
+
 function mapSaveError(error: unknown): RecurrenceFormState {
   if (error instanceof RecurrenceLimitError) {
     return { error: planificacionContent.errors.tooMany };
@@ -193,23 +206,20 @@ export async function confirmOccurrenceAction(formData: FormData): Promise<void>
   const userId = await requireUserId();
   const parsed = recurrenceOccurrenceIdSchema.safeParse({ id: readString(formData, "id") });
   if (!parsed.success) {
-    return;
+    revalidatePlanning();
+    redirectToPlanning(formData, "error");
   }
   try {
     await confirmOccurrence(userId, parsed.data.id);
   } catch (error: unknown) {
-    if (
-      error instanceof RecurrenceNotFoundError ||
-      error instanceof RecurrenceOccurrenceClosedError
-    ) {
-      revalidatePlanning();
-      return;
+    revalidatePlanning();
+    if (error instanceof RecurrenceOccurrenceClosedError) {
+      redirectToPlanning(formData, "cerrado");
     }
     if (error instanceof OfficialUsdRateError) {
-      revalidatePlanning();
-      redirect("/planificacion?aviso=cambio");
+      redirectToPlanning(formData, "cambio");
     }
-    throw error;
+    redirectToPlanning(formData, "error");
   }
   revalidatePlanning();
 }
@@ -219,19 +229,17 @@ export async function omitOccurrenceAction(formData: FormData): Promise<void> {
   const userId = await requireUserId();
   const parsed = recurrenceOccurrenceIdSchema.safeParse({ id: readString(formData, "id") });
   if (!parsed.success) {
-    return;
+    revalidatePlanning();
+    redirectToPlanning(formData, "error");
   }
   try {
     await omitOccurrence(userId, parsed.data.id);
   } catch (error: unknown) {
-    if (
-      error instanceof RecurrenceNotFoundError ||
-      error instanceof RecurrenceOccurrenceClosedError
-    ) {
-      revalidatePlanning();
-      return;
+    revalidatePlanning();
+    if (error instanceof RecurrenceOccurrenceClosedError) {
+      redirectToPlanning(formData, "cerrado");
     }
-    throw error;
+    redirectToPlanning(formData, "error");
   }
   revalidatePlanning();
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { House } from "lucide-react";
 import { auth } from "@/auth";
@@ -11,11 +12,8 @@ import {
   CurrencyTotalCard,
   NegativeTotalsAlert,
 } from "@/features/inicio/components/CurrencyTotalCard";
+import { InicioBudgets, InicioBudgetsFallback } from "@/features/inicio/components/InicioBudgets";
 import { getSituationTotals } from "@/lib/services/situationService";
-import { listBudgetsForMonth } from "@/lib/services/budgetService";
-import { yearMonthFromIso } from "@/lib/dates/isoDate";
-import { requestTodayIso } from "@/lib/dates/requestTimeZone";
-import { BudgetMonthSummary } from "@/features/inicio/components/BudgetMonthSummary";
 
 export const metadata: Metadata = appPageMetadata("inicio");
 
@@ -25,10 +23,7 @@ export default async function InicioPage() {
   const session = await auth();
   const name = session?.user?.name?.trim();
   const title = name ? `${appPages.inicio.hello}, ${name}` : appPages.inicio.hello;
-  const [totals, budgets] = await Promise.all([
-    getSituationTotals(userId),
-    listBudgetsForMonth(userId, yearMonthFromIso(await requestTodayIso())),
-  ]);
+  const totals = await getSituationTotals(userId);
   const hasTotals = totals.ars !== null || totals.usd !== null;
 
   if (!hasTotals) {
@@ -79,7 +74,9 @@ export default async function InicioPage() {
 
       <p className="text-sm leading-6 text-muted">{inicioContent.totalsHint}</p>
 
-      <BudgetMonthSummary budgets={budgets} />
+      <Suspense fallback={<InicioBudgetsFallback />}>
+        <InicioBudgets userId={userId} />
+      </Suspense>
     </div>
   );
 }

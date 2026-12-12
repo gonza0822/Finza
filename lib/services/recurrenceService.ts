@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { Op, Transaction } from "sequelize";
 import { getSequelize } from "@/lib/db/sequelize";
 import { getModels } from "@/lib/db/models";
@@ -339,6 +340,7 @@ export async function ensureOccurrences(
   await sequelize.transaction(run);
 }
 
+/** Fills missing dates and drops open ones that no longer match the rule (past or future). */
 async function seedRuleOccurrences(rule: RuleRow, transaction: Transaction): Promise<void> {
   if (rule.status !== "activa") {
     return;
@@ -358,6 +360,17 @@ async function seedRuleOccurrences(rule: RuleRow, transaction: Transaction): Pro
     to,
   );
   const { RecurrenceOccurrence } = getModels();
+  await RecurrenceOccurrence.destroy({
+    where: {
+      recurrenceRuleId: rule.id,
+      status: { [Op.in]: ["programada", "vencida", "omitida"] },
+      scheduledOn:
+        dates.length > 0
+          ? { [Op.gte]: from, [Op.lt]: to, [Op.notIn]: dates }
+          : { [Op.gte]: from, [Op.lt]: to },
+    },
+    transaction,
+  });
   const existing = await RecurrenceOccurrence.findAll({
     where: { recurrenceRuleId: rule.id, scheduledOn: { [Op.in]: dates } },
     attributes: ["scheduledOn"],
@@ -408,10 +421,10 @@ export async function listRecurrenceRules(userId: string): Promise<PublicRecurre
 }
 
 /** Occurrences in a calendar month after filling any missing dates. */
-export async function listMonthOccurrences(
+export const listMonthOccurrences = cache(async (
   userId: string,
   yearMonth?: string,
-): Promise<PublicRecurrenceOccurrence[]> {
+): Promise<PublicRecurrenceOccurrence[]> => {
   const today = await requestTodayIso();
   const resolvedMonth = yearMonth ?? yearMonthFromIso(today);
   await ensureOccurrences(userId);
@@ -441,7 +454,7 @@ export async function listMonthOccurrences(
     getOfficialUsdSellRateOrNull(),
   ]);
   return rows.map((row) => toPublicOccurrence(row.get({ plain: true }) as OccurrenceRow, today, sellRate));
-}
+});
 
 /** Active-rule occurrences from fromMonth through toMonth inclusive. */
 export async function listOccurrencesInRange(
@@ -529,7 +542,7 @@ export async function createRecurrenceRule(
   return loaded;
 }
 
-/** Updates a rule; programmed occurrences pick up the new amount. */
+/** Updates a rule; a schedule change drops open occurrences so old due days do not linger. */
 export async function updateRecurrenceRule(
   userId: string,
   id: string,
@@ -562,13 +575,11 @@ export async function updateRecurrenceRule(
       previous.dueMonth !== next.dueMonth ||
       asIsoDate(previous.startsOn) !== next.startsOn ||
       (previous.endsOn ? asIsoDate(previous.endsOn) : null) !== next.endsOn;
-    const today = await requestTodayIso();
     if (scheduleChanged) {
       await RecurrenceOccurrence.destroy({
         where: {
           recurrenceRuleId: id,
-          status: "programada",
-          scheduledOn: { [Op.gte]: today },
+          status: { [Op.in]: ["programada", "vencida", "omitida"] },
         },
         transaction,
       });

@@ -1,11 +1,14 @@
-import { confirmOccurrenceAction, omitOccurrenceAction } from "@/lib/actions/recurrence";
 import { planificacionContent } from "@/lib/content/planificacion";
 import { formatIsoDateEsAr } from "@/lib/dates/isoDate";
 import { formatMoney } from "@/lib/money/format";
+import { OccurrenceActForms } from "@/features/planificacion/components/OccurrenceActForms";
+import type { PlanningTab } from "@/features/planificacion/planningHref";
 import type { PublicRecurrenceOccurrence } from "@/features/planificacion/types";
 
 interface MonthOccurrenceListProps {
   occurrences: PublicRecurrenceOccurrence[];
+  tab: PlanningTab;
+  yearMonth: string;
 }
 
 function statusLabel(status: PublicRecurrenceOccurrence["displayStatus"]): string {
@@ -22,7 +25,7 @@ function statusLabel(status: PublicRecurrenceOccurrence["displayStatus"]): strin
 }
 
 /** This month’s programmed recurrences with confirm / omit. */
-export function MonthOccurrenceList({ occurrences }: MonthOccurrenceListProps) {
+export function MonthOccurrenceList({ occurrences, tab, yearMonth }: MonthOccurrenceListProps) {
   if (occurrences.length === 0) {
     return <p className="text-sm leading-6 text-muted">{planificacionContent.monthEmpty}</p>;
   }
@@ -60,26 +63,7 @@ export function MonthOccurrenceList({ occurrences }: MonthOccurrenceListProps) {
                 </p>
               ) : null}
               {item.canAct ? (
-                <div className="flex flex-wrap gap-2">
-                  <form action={confirmOccurrenceAction}>
-                    <input type="hidden" name="id" value={item.id} />
-                    <button
-                      type="submit"
-                      className="cursor-pointer rounded-2xl bg-primary px-4 py-2 text-sm font-semibold text-cream transition-colors duration-200 hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-                    >
-                      {planificacionContent.confirm}
-                    </button>
-                  </form>
-                  <form action={omitOccurrenceAction}>
-                    <input type="hidden" name="id" value={item.id} />
-                    <button
-                      type="submit"
-                      className="cursor-pointer rounded-2xl border-2 border-primary px-4 py-2 text-sm font-semibold text-primary transition-colors duration-200 hover:bg-cream focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-                    >
-                      {planificacionContent.omit}
-                    </button>
-                  </form>
-                </div>
+                <OccurrenceActForms occurrenceId={item.id} tab={tab} yearMonth={yearMonth} />
               ) : null}
             </div>
           </li>

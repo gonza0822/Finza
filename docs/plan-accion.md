@@ -297,12 +297,65 @@
 
 ---
 
-## Después del MVP (no mezclar ahora)
+## Después del MVP — libro confiable (antes de V2)
+
+Una tanda por vez. iOS, planes de compra y simulador siguen afuera.
+
+### Fase 17 — Recurrentes que no mientan
+
+**Para qué:** cambiar un recurrente no deja un día viejo colgado; confirmar u omitir no falla en silencio.
+
+| Incluye | No incluye |
+| --- | --- |
+| Al cambiar día/frecuencia/vigencia, sacar ocurrencias `programada` / `vencida` / `omitida` que ya no van | Recalcular saldos / cache |
+| Confirmar u omitir: aviso si ya estaba cerrado, si faltó el dólar, o si no se pudo | “Quedó guardado” al alta |
+| Quedarse en el tab y el mes | Paginar Movimientos |
+
+**Listo cuando:** cambiás Netflix de día 5 a día 10 y el 5 desaparece; un confirmar fallido te dice qué pasó.
+
+### Fase 18 — Menos espera al cambiar de pantalla
+
+**Para qué:** Inicio / Cuentas / Tarjetas no recorren el libro dos veces por pedido.
+
+| Incluye | No incluye |
+| --- | --- |
+| El guard de onboarding no arma saldos | Cachear entre rutas del menú |
+| En un mismo pedido, no calcular el libro dos veces | Paginar Movimientos |
+| Inicio puede mostrar T antes que los presupuestos | |
+
+**Listo cuando:** esas pantallas pintan más rápido con los mismos números.
+
+### Fase 19 — Cierre de lo que hacés todos los días
+
+**Para qué:** no perder el hilo al registrar, filtrar o dejar un borrador.
+
+| Incluye | No incluye |
+| --- | --- |
+| Aviso corto al volver de un alta | Rediseño |
+| Filtros de Movimientos en la URL | Acciones sticky en celu (si queda, fase 20) |
+| Aviso de borrador + descartar | |
+| Anular con “Anulando…” y error si falla | |
+| Copy: nada pendiente este mes; las reglas siguen abajo | |
+
+**Listo cuando:** registrás, filtrás, salís y volvés, y no perdés el hilo.
+
+### Fase 20 — Cuando el historial crezca
+
+**Para qué:** Movimientos no se pone pesado con muchos renglones.
+
+| Incluye | No incluye |
+| --- | --- |
+| Paginar Movimientos en el servidor | V2 |
+| Si molesta en celu: acciones sin deslizar toda la fila | |
+
+**Listo cuando:** la lista aguanta un historial largo.
+
+## Después de 17–20 (no mezclar ahora)
 
 | Cuando | Qué |
 | --- | --- |
-| Quieras publicar | Aiven + `DATABASE_URL` en Vercel + mismas migraciones (**hecho:** `https://finza-blond.vercel.app/`) |
-| El libro sea confiable | Planes, proyectos, simulador (V2) |
+| Publicar | Aiven + Vercel (**hecho:** `https://finza-blond.vercel.app/`) |
+| El libro sea confiable (17–20 hechas) | Planes, proyectos, simulador (V2) |
 | App nativa | Electron (**hecho**) / Capacitor Android (**hecho**) / iOS (falta, necesita Mac) |
 
 ---
@@ -328,3 +381,7 @@ Estado vivo: `docs/fase-actual.md`.
 - [x] 14 Objetivos
 - [x] 15 Proyección
 - [x] 16 Config y cierre MVP
+- [x] 17 Recurrentes que no mientan
+- [ ] 18 Menos espera al cambiar de pantalla
+- [ ] 19 Cierre de lo que hacés todos los días
+- [ ] 20 Paginar Movimientos cuando el historial crezca

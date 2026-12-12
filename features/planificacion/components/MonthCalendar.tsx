@@ -2,8 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { confirmOccurrenceAction, omitOccurrenceAction } from "@/lib/actions/recurrence";
 import { planificacionContent } from "@/lib/content/planificacion";
+import { OccurrenceActForms } from "@/features/planificacion/components/OccurrenceActForms";
 import { formatMoney } from "@/lib/money/format";
 import { yearMonthFromIso } from "@/lib/dates/isoDate";
 import { useDeviceTodayIso } from "@/lib/dates/useDeviceTodayIso";
@@ -153,26 +153,11 @@ export function MonthCalendar({ yearMonth, events }: MonthCalendarProps) {
                   ) : null}
                 </div>
                 {event.canAct && event.occurrenceId ? (
-                  <div className="flex flex-wrap gap-2">
-                    <form action={confirmOccurrenceAction}>
-                      <input type="hidden" name="id" value={event.occurrenceId} />
-                      <button
-                        type="submit"
-                        className="cursor-pointer rounded-2xl bg-primary px-4 py-2 text-sm font-semibold text-cream transition-colors duration-200 hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-                      >
-                        {planificacionContent.confirm}
-                      </button>
-                    </form>
-                    <form action={omitOccurrenceAction}>
-                      <input type="hidden" name="id" value={event.occurrenceId} />
-                      <button
-                        type="submit"
-                        className="cursor-pointer rounded-2xl border-2 border-primary px-4 py-2 text-sm font-semibold text-primary transition-colors duration-200 hover:bg-cream focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-                      >
-                        {planificacionContent.omit}
-                      </button>
-                    </form>
-                  </div>
+                  <OccurrenceActForms
+                    occurrenceId={event.occurrenceId}
+                    tab="calendario"
+                    yearMonth={yearMonth}
+                  />
                 ) : null}
                 {event.href ? (
                   <Link

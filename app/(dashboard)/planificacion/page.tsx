@@ -13,7 +13,11 @@ import { BudgetList } from "@/features/planificacion/components/BudgetList";
 import { MonthCalendar } from "@/features/planificacion/components/MonthCalendar";
 import { MonthSwitcher } from "@/features/planificacion/components/MonthSwitcher";
 import { PlanningTabs } from "@/features/planificacion/components/PlanningTabs";
-import { parsePlanningTab } from "@/features/planificacion/planningHref";
+import {
+  parsePlanningAviso,
+  parsePlanningTab,
+  type PlanningAviso,
+} from "@/features/planificacion/planningHref";
 import { LoadedHrefMarker } from "@/features/shell/LoadedHrefMarker";
 import { listActiveCreditCards } from "@/lib/services/creditCardService";
 import { listActiveMoneyAccounts } from "@/lib/services/moneyAccountService";
@@ -32,6 +36,16 @@ interface PlanificacionPageProps {
   searchParams: Promise<{ mes?: string; tab?: string; aviso?: string }>;
 }
 
+function avisoMessage(aviso: PlanningAviso): string {
+  if (aviso === "cambio") {
+    return planificacionContent.fxUnavailable;
+  }
+  if (aviso === "cerrado") {
+    return planificacionContent.errors.alreadyClosed;
+  }
+  return planificacionContent.errors.actionGeneric;
+}
+
 function monthFromParam(raw: string | undefined, today: string): string {
   if (raw && isYearMonth(raw)) {
     return raw;
@@ -48,6 +62,7 @@ export default async function PlanificacionPage({ searchParams }: PlanificacionP
   const params = await searchParams;
   const yearMonth = monthFromParam(params.mes, await requestTodayIso());
   const tab = parsePlanningTab(params.tab);
+  const aviso = parsePlanningAviso(params.aviso);
   const [accounts, cards] = await Promise.all([
     listActiveMoneyAccounts(userId),
     listActiveCreditCards(userId),
@@ -109,12 +124,12 @@ export default async function PlanificacionPage({ searchParams }: PlanificacionP
         ) : null}
       </div>
 
-      {params.aviso === "cambio" ? (
+      {aviso ? (
         <p
           role="alert"
           className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
         >
-          {planificacionContent.fxUnavailable}
+          {avisoMessage(aviso)}
         </p>
       ) : null}
 
@@ -147,7 +162,7 @@ export default async function PlanificacionPage({ searchParams }: PlanificacionP
               {planificacionContent.monthHeading}
             </h2>
             <div className="rounded-3xl border border-primary/10 bg-surface/90 p-5 shadow-md sm:p-6">
-              <MonthOccurrenceList occurrences={occurrences} />
+              <MonthOccurrenceList occurrences={occurrences} tab={tab} yearMonth={yearMonth} />
             </div>
           </section>
           <section className="flex flex-col gap-3">

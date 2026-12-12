@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getModels } from "@/lib/db/models";
 import type { AccountType, Currency } from "@/lib/db/enums";
 import {
@@ -71,7 +72,7 @@ function toPublic(
 }
 
 /** Confirmed book rows move saldos; any row (including anulado) locks currency and initial. */
-async function ledgerImpactForUser(userId: string): Promise<LedgerImpact> {
+const ledgerImpactForUser = cache(async (userId: string): Promise<LedgerImpact> => {
   const { Movement } = getModels();
   const rows = await Movement.findAll({
     where: { userId },
@@ -95,7 +96,7 @@ async function ledgerImpactForUser(userId: string): Promise<LedgerImpact> {
   }
 
   return { deltaCents, accountsWithLedgers };
-}
+});
 
 /** True once the account has any book row, so currency and initial balance stay fixed. */
 async function accountHasLedgers(accountId: string, userId: string): Promise<boolean> {
@@ -111,8 +112,15 @@ async function findOwned(userId: string, id: string) {
   return MoneyAccount.findOne({ where: { id, userId } });
 }
 
+/** True when the user has at least one non-archived account (no ledger scan). */
+export async function hasActiveMoneyAccounts(userId: string): Promise<boolean> {
+  const { MoneyAccount } = getModels();
+  const count = await MoneyAccount.count({ where: { userId, archivedAt: null } });
+  return count > 0;
+}
+
 /** Lists the signed-in user's accounts with current = initial + confirmed ledger. */
-export async function listMoneyAccounts(userId: string): Promise<PublicMoneyAccount[]> {
+export const listMoneyAccounts = cache(async (userId: string): Promise<PublicMoneyAccount[]> => {
   const { MoneyAccount } = getModels();
   const [rows, impact] = await Promise.all([
     MoneyAccount.findAll({
@@ -132,13 +140,13 @@ export async function listMoneyAccounts(userId: string): Promise<PublicMoneyAcco
       hasLedgers: impact.accountsWithLedgers.has(plain.id),
     });
   });
-}
+});
 
 /** Active (not archived) accounts the user can post a movement against. */
-export async function listActiveMoneyAccounts(userId: string): Promise<PublicMoneyAccount[]> {
+export const listActiveMoneyAccounts = cache(async (userId: string): Promise<PublicMoneyAccount[]> => {
   const accounts = await listMoneyAccounts(userId);
   return accounts.filter((account) => !account.archived);
-}
+});
 
 /** Returns one owned account or null (invalid id and missing look the same). */
 export async function getMoneyAccount(

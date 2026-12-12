@@ -1,9 +1,9 @@
 # Fase actual
 
-**Siguiente a hacer:** A elección — iOS, V2 (planes / simulador) o usarla
+**Siguiente a hacer:** 18 Menos espera al cambiar de pantalla
 
 **Estado:** publicado + escritorio + Android  
-**Último cierre:** App Android (Capacitor, confirmado)
+**Último cierre:** 17 Recurrentes que no mientan (confirmado)
 
 ## Hechas
 
@@ -27,6 +27,7 @@
 - Publicar: Aiven (`defaultdb`) + Vercel (`https://finza-blond.vercel.app/`)
 - App de escritorio (Electron + GitHub Release)
 - App Android (Capacitor + APK)
+- 17 Recurrentes que no mientan
 
 ## Cómo actualizar
 

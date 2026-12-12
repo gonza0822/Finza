@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { Op, Transaction } from "sequelize";
 import { getSequelize } from "@/lib/db/sequelize";
 import { getModels } from "@/lib/db/models";
@@ -245,11 +246,11 @@ function toPublic(
   };
 }
 
-async function loadLedger(userId: string): Promise<{
+const loadLedger = cache(async (userId: string): Promise<{
   movements: CardLedgerRow[];
   cycles: CycleRow[];
   installments: InstallmentRow[];
-}> {
+}> => {
   const { Movement, CreditCard, CreditCardCycle, Installment, Category } = getModels();
   const cards = await CreditCard.findAll({
     where: { userId },
@@ -297,7 +298,7 @@ async function loadLedger(userId: string): Promise<{
     }),
     installments: installments.map((row) => row.get({ plain: true }) as InstallmentRow),
   };
-}
+});
 
 function orderedPaymentCents(rows: CardLedgerRow[], cardId: string): number[] {
   return rows
@@ -475,7 +476,7 @@ async function findPaymentAccount(
 }
 
 /** Lists the signed-in user's cards with computed debt and cycle figures. */
-export async function listCreditCards(userId: string): Promise<PublicCreditCard[]> {
+export const listCreditCards = cache(async (userId: string): Promise<PublicCreditCard[]> => {
   const { CreditCard, MoneyAccount } = getModels();
   const today = await requestTodayIso();
   const [rows, ledger] = await Promise.all([
@@ -501,16 +502,16 @@ export async function listCreditCards(userId: string): Promise<PublicCreditCard[
       today,
     ),
   );
-}
+});
 
 /** Active (not archived) cards the user can post a consumption or payment against. */
-export async function listActiveCreditCards(userId: string): Promise<PublicCreditCard[]> {
+export const listActiveCreditCards = cache(async (userId: string): Promise<PublicCreditCard[]> => {
   const cards = await listCreditCards(userId);
   return cards.filter((card) => !card.archived);
-}
+});
 
 /** Returns one owned card or null (invalid id and missing look the same). */
-export async function getCreditCard(userId: string, id: string): Promise<PublicCreditCard | null> {
+export const getCreditCard = cache(async (userId: string, id: string): Promise<PublicCreditCard | null> => {
   const found = await findOwned(userId, id);
   if (!found) {
     return null;
@@ -524,7 +525,7 @@ export async function getCreditCard(userId: string, id: string): Promise<PublicC
     ledger.installments,
     today,
   );
-}
+});
 
 /** Active owned card locked for a posting transaction. */
 export async function findActiveOwnedCard(
